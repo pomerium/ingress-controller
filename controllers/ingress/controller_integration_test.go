@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"path/filepath"
 	"reflect"
+	"sort"
 	"sync"
 	"testing"
 	"time"
@@ -435,6 +436,42 @@ func (s *ControllerTestSuite) TestDependencies() {
 	s.EventuallyUpsert(func(ic *model.IngressConfig) string {
 		return cmp.Diff(service, ic.Services[svcName], cmpOpts...)
 	}, "updated port")
+
+	// EndpointSlices have generated names, and are mapped to the Ingress via their Service
+	endpointSliceAddresses := func(ic *model.IngressConfig) []string {
+		var addresses []string
+		for _, slice := range ic.EndpointSlices[svcName] {
+			for _, ep := range slice.Endpoints {
+				addresses = append(addresses, ep.Addresses...)
+			}
+		}
+		sort.Strings(addresses)
+		return addresses
+	}
+	endpoints.Endpoints = []discoveryv1.Endpoint{{Addresses: []string{"1.2.3.5"}}}
+	s.NoError(s.Client.Update(ctx, endpoints))
+	s.EventuallyUpsert(func(ic *model.IngressConfig) string {
+		return cmp.Diff([]string{"1.2.3.5"}, endpointSliceAddresses(ic))
+	}, "updated endpoint slice")
+
+	secondSlice := &discoveryv1.EndpointSlice{
+		ObjectMeta: metav1.ObjectMeta{
+			Name:      "service-fghij",
+			Namespace: "default",
+			Labels:    map[string]string{discoveryv1.LabelServiceName: "service"},
+		},
+		AddressType: discoveryv1.AddressTypeIPv4,
+		Endpoints:   []discoveryv1.Endpoint{{Addresses: []string{"1.2.3.6"}}},
+	}
+	s.NoError(s.Client.Create(ctx, secondSlice))
+	s.EventuallyUpsert(func(ic *model.IngressConfig) string {
+		return cmp.Diff([]string{"1.2.3.5", "1.2.3.6"}, endpointSliceAddresses(ic))
+	}, "added endpoint slice")
+
+	s.NoError(s.Client.Delete(ctx, secondSlice))
+	s.EventuallyUpsert(func(ic *model.IngressConfig) string {
+		return cmp.Diff([]string{"1.2.3.5"}, endpointSliceAddresses(ic))
+	}, "deleted endpoint slice")
 
 	// update secret
 	secret.Data = map[string][]byte{

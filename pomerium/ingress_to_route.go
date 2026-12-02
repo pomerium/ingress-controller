@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"net"
 	"net/url"
+	"slices"
 	"sort"
 	"strconv"
 
@@ -307,7 +308,7 @@ func getPathServiceHosts(r *pb.Route, p networkingv1.HTTPIngressPath, ic *model.
 	} else if ic.UseServiceProxy() {
 		hosts = append(hosts, fmt.Sprintf("%s.%s.svc.cluster.local:%d", backend.Name, ic.Namespace, port))
 	} else {
-		hosts = getEndpointSliceHosts(backend.Port, service.Spec.Ports, ic.EndpointSlices[ic.GetNamespacedName(backend.Name)])
+		hosts = getEndpointSliceHosts(backend.Port, service, getUpstreamProtocol(ic), ic.EndpointSlices[ic.GetNamespacedName(backend.Name)])
 		// this can happen if no endpoints are ready, or none match, in which case we fallback to the Kubernetes DNS name
 		if len(hosts) == 0 {
 			hosts = append(hosts, fmt.Sprintf("%s.%s.svc.cluster.local:%d", backend.Name, ic.Namespace, port))
@@ -373,18 +374,49 @@ func setServiceURLs(r *pb.Route, p networkingv1.HTTPIngressPath, ic *model.Ingre
 	return nil
 }
 
+// getUpstreamProtocol returns the transport protocol of the upstream, used to pick
+// the Service port when several ports share the same number (e.g. 53/TCP and 53/UDP).
+func getUpstreamProtocol(ic *model.IngressConfig) corev1.Protocol {
+	if getUpstreamScheme(ic) == "udp" {
+		return corev1.ProtocolUDP
+	}
+	return corev1.ProtocolTCP
+}
+
+// getEndpointSliceAddressTypes returns the EndpointSlice address types to use for a Service.
+// For a dual-stack Service, the EndpointSlices hold the endpoints of both IP families,
+// while the legacy Endpoints only held those of the primary family. Only the primary
+// family is used, as the upstream may not listen on the other one.
+func getEndpointSliceAddressTypes(service *corev1.Service) []discoveryv1.AddressType {
+	if len(service.Spec.IPFamilies) > 0 {
+		switch service.Spec.IPFamilies[0] {
+		case corev1.IPv4Protocol:
+			return []discoveryv1.AddressType{discoveryv1.AddressTypeIPv4}
+		case corev1.IPv6Protocol:
+			return []discoveryv1.AddressType{discoveryv1.AddressTypeIPv6}
+		}
+	}
+	// FQDN endpoints are not generated for regular Services
+	return []discoveryv1.AddressType{discoveryv1.AddressTypeIPv4, discoveryv1.AddressTypeIPv6}
+}
+
 // getEndpointSliceHosts returns the host:port of all ready endpoints, across all
 // of a Service's EndpointSlices, that match the Ingress backend port.
-func getEndpointSliceHosts(ingressServicePort networkingv1.ServiceBackendPort, servicePorts []corev1.ServicePort, slices []*discoveryv1.EndpointSlice) []string {
-	portMatch := getEndpointPortMatcher(ingressServicePort, servicePorts)
+func getEndpointSliceHosts(
+	ingressServicePort networkingv1.ServiceBackendPort,
+	service *corev1.Service,
+	protocol corev1.Protocol,
+	endpointSlices []*discoveryv1.EndpointSlice,
+) []string {
+	portMatch := getEndpointPortMatcher(ingressServicePort, service.Spec.Ports, protocol)
 	if portMatch == nil {
 		return nil
 	}
+	addressTypes := getEndpointSliceAddressTypes(service)
 	var hosts []string
 	seen := make(map[string]struct{})
-	for _, slice := range slices {
-		// FQDN endpoints are not generated for regular Services
-		if slice == nil || (slice.AddressType != discoveryv1.AddressTypeIPv4 && slice.AddressType != discoveryv1.AddressTypeIPv6) {
+	for _, slice := range endpointSlices {
+		if slice == nil || !slices.Contains(addressTypes, slice.AddressType) {
 			continue
 		}
 		for _, endpoint := range slice.Endpoints {
@@ -410,7 +442,11 @@ func getEndpointSliceHosts(ingressServicePort networkingv1.ServiceBackendPort, s
 	return hosts
 }
 
-func getEndpointPortMatcher(ingressServicePort networkingv1.ServiceBackendPort, servicePorts []corev1.ServicePort) func(port discoveryv1.EndpointPort) bool {
+func getEndpointPortMatcher(
+	ingressServicePort networkingv1.ServiceBackendPort,
+	servicePorts []corev1.ServicePort,
+	protocol corev1.Protocol,
+) func(port discoveryv1.EndpointPort) bool {
 	// Here's an example of a Service and its associated EndpointSlice:
 	//
 	// kind: Service
@@ -436,12 +472,19 @@ func getEndpointPortMatcher(ingressServicePort networkingv1.ServiceBackendPort, 
 	// If the Ingress refers to the port by name (`grafana` in the example above),
 	// match the EndpointSlice port by that name. If by number (`80` in the
 	// example above), first look up the Service port with that number to get its
-	// name.
+	// name. A Service may expose the same number for both TCP and UDP (e.g. DNS),
+	// so the port must also match the upstream protocol. Port names are unique
+	// within a Service, so a named port needs no protocol check.
 	name := ingressServicePort.Name
 	if name == "" {
 		found := false
 		for _, servicePort := range servicePorts {
-			if ingressServicePort.Number == servicePort.Port {
+			// the protocol defaults to TCP
+			servicePortProtocol := servicePort.Protocol
+			if servicePortProtocol == "" {
+				servicePortProtocol = corev1.ProtocolTCP
+			}
+			if ingressServicePort.Number == servicePort.Port && servicePortProtocol == protocol {
 				name, found = servicePort.Name, true
 				break
 			}

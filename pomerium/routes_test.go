@@ -280,7 +280,7 @@ func TestSecureUpstream(t *testing.T) {
 			},
 		},
 		EndpointSlices: map[types.NamespacedName][]*discoveryv1.EndpointSlice{
-			{Name: "service", Namespace: "default"}: []*discoveryv1.EndpointSlice{testEndpointSlice([]string{"1.2.3.4"}, epPort("https", 443))},
+			{Name: "service", Namespace: "default"}: {testEndpointSlice([]string{"1.2.3.4"}, epPort("https", 443))},
 		},
 		Services: map[types.NamespacedName]*corev1.Service{
 			{Name: "service", Namespace: "default"}: {
@@ -357,7 +357,7 @@ func TestCustomSecrets(t *testing.T) {
 			},
 		},
 		EndpointSlices: map[types.NamespacedName][]*discoveryv1.EndpointSlice{
-			{Name: "service", Namespace: "default"}: []*discoveryv1.EndpointSlice{testEndpointSlice([]string{"1.2.3.4"}, epPort("http", 80))},
+			{Name: "service", Namespace: "default"}: {testEndpointSlice([]string{"1.2.3.4"}, epPort("http", 80))},
 		},
 		Services: map[types.NamespacedName]*corev1.Service{
 			{Name: "service", Namespace: "default"}: {
@@ -454,7 +454,7 @@ func TestKubernetesToken(t *testing.T) {
 			},
 		},
 		EndpointSlices: map[types.NamespacedName][]*discoveryv1.EndpointSlice{
-			{Name: "service", Namespace: "default"}: []*discoveryv1.EndpointSlice{testEndpointSlice([]string{"1.2.3.4"}, epPort("http", 80))},
+			{Name: "service", Namespace: "default"}: {testEndpointSlice([]string{"1.2.3.4"}, epPort("http", 80))},
 		},
 		Services: map[types.NamespacedName]*corev1.Service{
 			{Name: "service", Namespace: "default"}: {
@@ -583,7 +583,7 @@ func TestTCPUpstream(t *testing.T) {
 			},
 		},
 		EndpointSlices: map[types.NamespacedName][]*discoveryv1.EndpointSlice{
-			{Name: "service", Namespace: "default"}: []*discoveryv1.EndpointSlice{testEndpointSlice([]string{"1.2.3.4"}, epPort("app", 12345))},
+			{Name: "service", Namespace: "default"}: {testEndpointSlice([]string{"1.2.3.4"}, epPort("app", 12345))},
 		},
 		Services: map[types.NamespacedName]*corev1.Service{
 			{Name: "service", Namespace: "default"}: {
@@ -946,7 +946,7 @@ func TestUseServiceProxy(t *testing.T) {
 			},
 		},
 		EndpointSlices: map[types.NamespacedName][]*discoveryv1.EndpointSlice{
-			{Name: "service", Namespace: "default"}: []*discoveryv1.EndpointSlice{testEndpointSlice([]string{"1.2.3.4"}, epPort("", 80))},
+			{Name: "service", Namespace: "default"}: {testEndpointSlice([]string{"1.2.3.4"}, epPort("", 80))},
 		},
 		Services: map[types.NamespacedName]*corev1.Service{
 			{Name: "service", Namespace: "default"}: {
@@ -1610,7 +1610,9 @@ func epPort(name string, port int32) discoveryv1.EndpointPort {
 
 func TestGetEndpointSliceHosts(t *testing.T) {
 	boolPtr := func(b bool) *bool { return &b }
-	svcPorts := []corev1.ServicePort{{Name: "http", Port: 8000, TargetPort: intstr.IntOrString{IntVal: 80}}}
+	svc := &corev1.Service{Spec: corev1.ServiceSpec{
+		Ports: []corev1.ServicePort{{Name: "http", Port: 8000, TargetPort: intstr.IntOrString{IntVal: 80}}},
+	}}
 	port := networkingv1.ServiceBackendPort{Name: "http"}
 
 	for _, tc := range []struct {
@@ -1675,7 +1677,62 @@ func TestGetEndpointSliceHosts(t *testing.T) {
 		},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			assert.ElementsMatch(t, tc.expect, getEndpointSliceHosts(port, svcPorts, tc.slices))
+			assert.ElementsMatch(t, tc.expect, getEndpointSliceHosts(port, svc, corev1.ProtocolTCP, tc.slices))
 		})
 	}
+}
+
+func TestGetEndpointSliceHostsDualStack(t *testing.T) {
+	svcPorts := []corev1.ServicePort{{Name: "http", Port: 8000, TargetPort: intstr.IntOrString{IntVal: 80}}}
+	port := networkingv1.ServiceBackendPort{Name: "http"}
+	dualStackSlices := []*discoveryv1.EndpointSlice{
+		{
+			AddressType: discoveryv1.AddressTypeIPv4,
+			Endpoints:   []discoveryv1.Endpoint{{Addresses: []string{"1.2.3.4"}}},
+			Ports:       []discoveryv1.EndpointPort{epPort("http", 80)},
+		},
+		{
+			AddressType: discoveryv1.AddressTypeIPv6,
+			Endpoints:   []discoveryv1.Endpoint{{Addresses: []string{"2001:db8::1"}}},
+			Ports:       []discoveryv1.EndpointPort{epPort("http", 80)},
+		},
+	}
+
+	for _, tc := range []struct {
+		name       string
+		ipFamilies []corev1.IPFamily
+		expect     []string
+	}{
+		{"IPv4 primary uses only IPv4 endpoints", []corev1.IPFamily{corev1.IPv4Protocol, corev1.IPv6Protocol}, []string{"1.2.3.4:80"}},
+		{"IPv6 primary uses only IPv6 endpoints", []corev1.IPFamily{corev1.IPv6Protocol, corev1.IPv4Protocol}, []string{"[2001:db8::1]:80"}},
+		{"unknown IP families use both", nil, []string{"1.2.3.4:80", "[2001:db8::1]:80"}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			svc := &corev1.Service{Spec: corev1.ServiceSpec{Ports: svcPorts, IPFamilies: tc.ipFamilies}}
+			assert.ElementsMatch(t, tc.expect, getEndpointSliceHosts(port, svc, corev1.ProtocolTCP, dualStackSlices))
+		})
+	}
+}
+
+func TestGetEndpointSliceHostsProtocol(t *testing.T) {
+	// a DNS-like Service exposing the same port number for TCP and UDP, with different targets
+	svc := &corev1.Service{Spec: corev1.ServiceSpec{Ports: []corev1.ServicePort{
+		{Name: "dns-tcp", Port: 53, Protocol: corev1.ProtocolTCP, TargetPort: intstr.FromString("dns-tcp")},
+		{Name: "dns-udp", Port: 53, Protocol: corev1.ProtocolUDP, TargetPort: intstr.FromInt32(5353)},
+	}}}
+	tcp, udp := corev1.ProtocolTCP, corev1.ProtocolUDP
+	tcpPort := epPort("dns-tcp", 1053)
+	tcpPort.Protocol = &tcp
+	udpPort := epPort("dns-udp", 5353)
+	udpPort.Protocol = &udp
+	endpointSlices := []*discoveryv1.EndpointSlice{testEndpointSlice([]string{"1.2.3.4"}, tcpPort, udpPort)}
+	port := networkingv1.ServiceBackendPort{Number: 53}
+
+	assert.Equal(t, []string{"1.2.3.4:1053"}, getEndpointSliceHosts(port, svc, corev1.ProtocolTCP, endpointSlices), "TCP upstream")
+	assert.Equal(t, []string{"1.2.3.4:5353"}, getEndpointSliceHosts(port, svc, corev1.ProtocolUDP, endpointSlices), "UDP upstream")
+	assert.Empty(t, getEndpointSliceHosts(port, svc, corev1.ProtocolSCTP, endpointSlices), "no Service port with that protocol")
+
+	// a Service port without a protocol defaults to TCP
+	svc.Spec.Ports = []corev1.ServicePort{{Name: "dns-tcp", Port: 53}}
+	assert.Equal(t, []string{"1.2.3.4:1053"}, getEndpointSliceHosts(port, svc, corev1.ProtocolTCP, endpointSlices), "default protocol")
 }
