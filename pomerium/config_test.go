@@ -436,3 +436,14 @@ func TestApplyConfig_BlobStorage(t *testing.T) {
 		}
 	}
 }
+
+func TestApplyConfig_SessionRecordingConcurrency(t *testing.T) {
+	t.Parallel()
+	var dst pb.Config
+	cfg := &model.Config{}
+	for _, concurrency := range []*uint32{nil, new(uint32(4)), new(uint32(16)), nil} {
+		cfg.Spec.SessionRecordingConcurrency = concurrency
+		require.NoError(t, pomerium.ApplyConfig(t.Context(), &dst, cfg))
+		assert.Equal(t, concurrency, dst.Settings.SessionRecordingConcurrency)
+	}
+}

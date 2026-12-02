@@ -447,6 +447,12 @@ type PomeriumSpec struct {
 	// +kubebuilder:validation:Optional
 	BlobStorage *BlobStorage `json:"blobStorage,omitempty"`
 
+	// SessionRecordingConcurrency sets the maximum number of session recordings
+	// that may be uploaded concurrently.
+	// +kubebuilder:validation:Optional
+	// +kubebuilder:validation:Minimum=1
+	SessionRecordingConcurrency *uint32 `json:"sessionRecordingConcurrency,omitempty"`
+
 	// EnvoyDynamicExtensions file paths to the extensions to be loaded by Envoy at runtime.
 	EnvoyDynamicExtensions *[]string `json:"envoyDynamicExtensions,omitempty"`
 

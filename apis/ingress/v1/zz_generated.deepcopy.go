@@ -697,6 +697,11 @@ func (in *PomeriumSpec) DeepCopyInto(out *PomeriumSpec) {
 		*out = new(BlobStorage)
 		**out = **in
 	}
+	if in.SessionRecordingConcurrency != nil {
+		in, out := &in.SessionRecordingConcurrency, &out.SessionRecordingConcurrency
+		*out = new(uint32)
+		**out = **in
+	}
 	if in.EnvoyDynamicExtensions != nil {
 		in, out := &in.EnvoyDynamicExtensions, &out.EnvoyDynamicExtensions
 		*out = new([]string)

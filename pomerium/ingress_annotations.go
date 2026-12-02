@@ -53,6 +53,7 @@ var (
 		"rewrite_response_headers",
 		"set_request_headers",
 		"set_response_headers",
+		"session_recording",
 		"timeout",
 		"tls_server_name",
 		"tls_skip_verify",

@@ -394,6 +394,17 @@ PomeriumSpec defines Pomerium-specific configuration parameters.
         <tr>
             <td>
                 <p>
+                <code>sessionRecordingConcurrency</code>&#160;&#160;
+                    <strong>integer</strong>&#160;
+                </p>
+                <p>
+                    SessionRecordingConcurrency sets the maximum number of session recordings that may be uploaded concurrently.
+                </p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+                <p>
                 <code>setResponseHeaders</code>&#160;&#160;
                     <strong>map[string]string</strong>
                 </p>

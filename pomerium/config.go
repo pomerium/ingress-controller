@@ -273,6 +273,8 @@ func applySetOtherOptions(_ context.Context, p *pb.Config, c *model.Config) erro
 		p.Settings.BlobStorage = nil
 	}
 
+	p.Settings.SessionRecordingConcurrency = c.Spec.SessionRecordingConcurrency
+
 	if c.Spec.EnvoyDynamicExtensions != nil {
 		p.Settings.EnvoyDynamicExtensions = &pb.Settings_StringList{
 			Values: *c.Spec.EnvoyDynamicExtensions,

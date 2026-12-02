@@ -684,6 +684,13 @@ spec:
                 format: namespace/name
                 minLength: 1
                 type: string
+              sessionRecordingConcurrency:
+                description: |-
+                  SessionRecordingConcurrency sets the maximum number of session recordings
+                  that may be uploaded concurrently.
+                format: int32
+                minimum: 1
+                type: integer
               setResponseHeaders:
                 additionalProperties:
                   type: string
