@@ -17,7 +17,7 @@ require (
 	github.com/hashicorp/go-set/v3 v3.0.1
 	github.com/iancoleman/strcase v0.3.0
 	github.com/martinlindhe/base36 v1.1.1
-	github.com/open-policy-agent/opa v1.23.0
+	github.com/open-policy-agent/opa v1.22.0
 	github.com/pomerium/pomerium v0.34.1-0.20261203191320-c1f4cd6e7243
 	github.com/pomerium/pomerium/pkg/grpc/config v0.34.1-0.20261203191320-c1f4cd6e7243
 	github.com/pomerium/pomerium/pkg/grpc/databroker v0.34.1-0.20261203191320-c1f4cd6e7243
