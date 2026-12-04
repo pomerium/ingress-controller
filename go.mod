@@ -18,9 +18,9 @@ require (
 	github.com/iancoleman/strcase v0.3.0
 	github.com/martinlindhe/base36 v1.1.1
 	github.com/open-policy-agent/opa v1.22.0
-	github.com/pomerium/pomerium v0.34.1-0.20261204162345-204ada58b639
-	github.com/pomerium/pomerium/pkg/grpc/config v0.34.1-0.20261204162345-204ada58b639
-	github.com/pomerium/pomerium/pkg/grpc/databroker v0.34.1-0.20261204162345-204ada58b639
+	github.com/pomerium/pomerium v0.34.1-0.20261204210119-f0dd3f220447
+	github.com/pomerium/pomerium/pkg/grpc/config v0.34.1-0.20261204210119-f0dd3f220447
+	github.com/pomerium/pomerium/pkg/grpc/databroker v0.34.1-0.20261204210119-f0dd3f220447
 	github.com/pomerium/sdk-go v0.0.10-0.20261203200436-fe275bda64f0
 	github.com/rs/zerolog v1.35.1
 	github.com/sergi/go-diff v1.4.5
