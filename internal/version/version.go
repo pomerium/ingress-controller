@@ -1,19 +1,52 @@
+// Package version reports the version of this build.
 package version
 
 import (
-	"strings"
+	"runtime/debug"
 )
+
+const pomeriumModulePath = "github.com/pomerium/pomerium"
 
 var (
-	// Version specifies the ingress controller version, set by the compiler.
+	// Version is the module version of this build.
 	Version = "v0.0.0"
-	// GitCommit specifies the git commit sha, set by the compiler.
+	// GitCommit is the full git commit hash this binary was built from.
 	GitCommit = ""
-	// PomeriumVersion specifies the go.mod dependency version, set by the compiler.
+	// PomeriumVersion is the version of the pomerium module this binary was
+	// built with.
 	PomeriumVersion = ""
 
+	// officialBuild is set to "1" with -ldflags -X for official builds.
 	officialBuild = "0"
 )
+
+func init() {
+	if info, ok := debug.ReadBuildInfo(); ok {
+		setFromBuildInfo(info)
+	}
+}
+
+// setFromBuildInfo populates the version variables from the module and
+// version control information the go command embeds in binaries it builds.
+func setFromBuildInfo(info *debug.BuildInfo) {
+	if v := info.Main.Version; v != "" && v != "(devel)" {
+		Version = v
+	}
+	for _, dep := range info.Deps {
+		if dep.Path != pomeriumModulePath {
+			continue
+		}
+		PomeriumVersion = dep.Version
+		if dep.Replace != nil && dep.Replace.Version != "" {
+			PomeriumVersion = dep.Replace.Version
+		}
+	}
+	for _, s := range info.Settings {
+		if s.Key == "vcs.revision" {
+			GitCommit = s.Value
+		}
+	}
+}
 
 // IsOfficialBuild returns true if this is an official build.
 func IsOfficialBuild() bool {
@@ -29,17 +62,7 @@ func License() (name, url string) {
 	return "Apache License 2.0", "https://github.com/pomerium/ingress-controller/blob/main/LICENSE"
 }
 
-// FullVersion returns a version string.
+// FullVersion returns a version string including the pomerium version.
 func FullVersion() string {
-	var sb strings.Builder
-	sb.Grow(len(Version) + len(GitCommit) + len(PomeriumVersion) + len(" pomerium : ") + len(",") + len("+"))
-	sb.WriteString(Version)
-	if GitCommit != "" {
-		sb.WriteString("+")
-		sb.WriteString(GitCommit)
-	}
-	sb.WriteString(",")
-	sb.WriteString(" pomerium : ")
-	sb.WriteString(PomeriumVersion)
-	return sb.String()
+	return Version + ", pomerium : " + PomeriumVersion
 }
