@@ -18,10 +18,10 @@ require (
 	github.com/iancoleman/strcase v0.3.0
 	github.com/martinlindhe/base36 v1.1.1
 	github.com/open-policy-agent/opa v1.22.0
-	github.com/pomerium/pomerium v0.34.1-0.20261204210119-f0dd3f220447
-	github.com/pomerium/pomerium/pkg/grpc/config v0.34.1-0.20261204210119-f0dd3f220447
-	github.com/pomerium/pomerium/pkg/grpc/databroker v0.34.1-0.20261204210119-f0dd3f220447
-	github.com/pomerium/sdk-go v0.0.10-0.20261203200436-fe275bda64f0
+	github.com/pomerium/pomerium v0.34.1-0.20261208171432-5f23217f220e
+	github.com/pomerium/pomerium/pkg/grpc/config v0.34.1-0.20261208171432-5f23217f220e
+	github.com/pomerium/pomerium/pkg/grpc/databroker v0.34.1-0.20261208171432-5f23217f220e
+	github.com/pomerium/sdk-go v0.0.10-0.20261207132552-3c03973a814a
 	github.com/rs/zerolog v1.35.1
 	github.com/sergi/go-diff v1.4.5
 	github.com/spf13/cobra v1.10.2
@@ -255,7 +255,7 @@ require (
 	github.com/muesli/termenv v0.16.0 // indirect
 	github.com/munnerz/goautoneg v0.0.0-20191010083416-a7dc8b61c822 // indirect
 	github.com/natefinch/atomic v1.0.1 // indirect
-	github.com/oapi-codegen/runtime v1.8.0 // indirect
+	github.com/oapi-codegen/runtime v1.9.1 // indirect
 	github.com/opencontainers/go-digest v1.0.0 // indirect
 	github.com/opencontainers/image-spec v1.1.1 // indirect
 	github.com/pelletier/go-toml/v2 v2.4.3 // indirect
