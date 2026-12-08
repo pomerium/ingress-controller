@@ -47,7 +47,6 @@ func validate(ctx context.Context, cfg *pb.Config, id string) error {
 		"127.0.0.1:8004",
 		"127.0.0.1:8005",
 		filemgr.NewManager(),
-		nil,
 		nettest.SupportsIPv6())
 	bootstrap, err := builder.BuildBootstrap(ctx, pCfg, true, nil)
 	if err != nil {
