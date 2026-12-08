@@ -1,6 +1,6 @@
 module github.com/pomerium/ingress-controller
 
-go 1.27.1
+go 1.27.5
 
 require (
 	connectrpc.com/connect v1.21.1
