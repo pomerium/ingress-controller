@@ -779,7 +779,7 @@ DownstreamMTLS sets the <a href="https://www.pomerium.com/docs/reference/downstr
                     (namespace/name)
                 </p>
                 <p>
-                    CASecret is a reference to a secret containing the CA.
+                    CASecret is a reference to a secret containing the CA. The key should be ca.crt.
                 </p>
                 Format: reference to Kubernetes resource with namespace prefix: <code>namespace/name</code> format.
             </td>
@@ -805,7 +805,7 @@ DownstreamMTLS sets the <a href="https://www.pomerium.com/docs/reference/downstr
                     (namespace/name)
                 </p>
                 <p>
-                    CRLSecret is a reference to a secret containing the CRL.
+                    CRLSecret is a reference to a secret containing the CRL. The key should be ca.crl.
                 </p>
                 Format: reference to Kubernetes resource with namespace prefix: <code>namespace/name</code> format.
             </td>

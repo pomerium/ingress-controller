@@ -273,7 +273,7 @@ spec:
                     type: string
                   caSecret:
                     description: CASecret is a reference to a secret containing the
-                      CA.
+                      CA. The key should be ca.crt.
                     format: namespace/name
                     minLength: 1
                     type: string
@@ -284,7 +284,7 @@ spec:
                     type: string
                   crlSecret:
                     description: CRLSecret is a reference to a secret containing the
-                      CRL.
+                      CRL. The key should be ca.crl.
                     format: namespace/name
                     minLength: 1
                     type: string

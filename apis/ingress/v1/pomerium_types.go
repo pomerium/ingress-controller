@@ -247,7 +247,7 @@ type DownstreamMTLS struct {
 	// CA is a bundle of PEM-encoded X.509 certificates that will be treated as trust anchors when verifying client certificates.
 	// +optional
 	CA []byte `json:"ca,omitempty"`
-	// CASecret is a reference to a secret containing the CA.
+	// CASecret is a reference to a secret containing the CA. The key should be ca.crt.
 	//
 	// +kubebuilder:validation:Optional
 	// +kubebuilder:validation:Type=string
@@ -257,7 +257,7 @@ type DownstreamMTLS struct {
 	// CRL is a bundle of PEM-encoded certificate revocation lists to be consulted during certificate validation.
 	// +optional
 	CRL []byte `json:"crl,omitempty"`
-	// CRLSecret is a reference to a secret containing the CRL.
+	// CRLSecret is a reference to a secret containing the CRL. The key should be ca.crl.
 	//
 	// +kubebuilder:validation:Optional
 	// +kubebuilder:validation:Type=string
