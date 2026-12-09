@@ -421,7 +421,7 @@ func applyDownstreamMTLS(_ context.Context, dst *pb.Config, src *model.Config) e
 		}
 		data, ok := secret.Data[model.CRLKey]
 		if !ok {
-			return fmt.Errorf("missing secret data %s at %s", *src.Spec.DownstreamMTLS.CRLSecret, model.CAKey)
+			return fmt.Errorf("missing secret data %s at %s", *src.Spec.DownstreamMTLS.CRLSecret, model.CRLKey)
 		}
 		dst.Settings.DownstreamMtls.Crl = new(base64.StdEncoding.EncodeToString(data))
 	}
