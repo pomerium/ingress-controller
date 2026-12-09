@@ -774,6 +774,19 @@ DownstreamMTLS sets the <a href="https://www.pomerium.com/docs/reference/downstr
         <tr>
             <td>
                 <p>
+                <code>caSecret</code>&#160;&#160;
+                    <strong>string</strong>&#160;
+                    (namespace/name)
+                </p>
+                <p>
+                    CASecret is a reference to a secret containing the CA.
+                </p>
+                Format: reference to Kubernetes resource with namespace prefix: <code>namespace/name</code> format.
+            </td>
+        </tr>
+        <tr>
+            <td>
+                <p>
                 <code>crl</code>&#160;&#160;
                     <strong>string</strong>&#160;
                     (byte)
@@ -782,6 +795,19 @@ DownstreamMTLS sets the <a href="https://www.pomerium.com/docs/reference/downstr
                     CRL is a bundle of PEM-encoded certificate revocation lists to be consulted during certificate validation.
                 </p>
                 Format: base64 encoded binary data.
+            </td>
+        </tr>
+        <tr>
+            <td>
+                <p>
+                <code>crlSecret</code>&#160;&#160;
+                    <strong>string</strong>&#160;
+                    (namespace/name)
+                </p>
+                <p>
+                    CRLSecret is a reference to a secret containing the CRL.
+                </p>
+                Format: reference to Kubernetes resource with namespace prefix: <code>namespace/name</code> format.
             </td>
         </tr>
         <tr>

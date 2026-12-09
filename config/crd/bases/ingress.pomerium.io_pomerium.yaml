@@ -271,10 +271,22 @@ spec:
                       certificates.
                     format: byte
                     type: string
+                  caSecret:
+                    description: CASecret is a reference to a secret containing the
+                      CA.
+                    format: namespace/name
+                    minLength: 1
+                    type: string
                   crl:
                     description: CRL is a bundle of PEM-encoded certificate revocation
                       lists to be consulted during certificate validation.
                     format: byte
+                    type: string
+                  crlSecret:
+                    description: CRLSecret is a reference to a secret containing the
+                      CRL.
+                    format: namespace/name
+                    minLength: 1
                     type: string
                   enforcement:
                     description: Enforcement controls Pomerium's behavior when a client
