@@ -400,8 +400,30 @@ func applyDownstreamMTLS(_ context.Context, dst *pb.Config, src *model.Config) e
 	if len(src.Spec.DownstreamMTLS.CA) > 0 {
 		dst.Settings.DownstreamMtls.Ca = proto.String(base64.StdEncoding.EncodeToString(src.Spec.DownstreamMTLS.CA))
 	}
+	if src.Spec.DownstreamMTLS.CASecret != nil {
+		secret, ok := src.AdditionalSecrets[*src.Spec.DownstreamMTLS.CASecret]
+		if !ok {
+			return fmt.Errorf("missing secret %s", *src.Spec.DownstreamMTLS.CASecret)
+		}
+		data, ok := secret.Data[model.CAKey]
+		if !ok {
+			return fmt.Errorf("missing secret data %s at %s", *src.Spec.DownstreamMTLS.CASecret, model.CAKey)
+		}
+		dst.Settings.DownstreamMtls.Ca = new(base64.StdEncoding.EncodeToString(data))
+	}
 	if len(src.Spec.DownstreamMTLS.CRL) > 0 {
 		dst.Settings.DownstreamMtls.Crl = proto.String(base64.StdEncoding.EncodeToString(src.Spec.DownstreamMTLS.CRL))
+	}
+	if src.Spec.DownstreamMTLS.CRLSecret != nil {
+		secret, ok := src.AdditionalSecrets[*src.Spec.DownstreamMTLS.CRLSecret]
+		if !ok {
+			return fmt.Errorf("missing secret %s", *src.Spec.DownstreamMTLS.CRLSecret)
+		}
+		data, ok := secret.Data[model.CRLKey]
+		if !ok {
+			return fmt.Errorf("missing secret data %s at %s", *src.Spec.DownstreamMTLS.CRLSecret, model.CRLKey)
+		}
+		dst.Settings.DownstreamMtls.Crl = new(base64.StdEncoding.EncodeToString(data))
 	}
 	if src.Spec.DownstreamMTLS.Enforcement != nil {
 		switch strings.ToLower(*src.Spec.DownstreamMTLS.Enforcement) {
