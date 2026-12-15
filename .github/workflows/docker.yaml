@@ -13,6 +13,9 @@ on:
 
 jobs:
   publish:
+    permissions:
+      contents: read
+      id-token: write
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -39,7 +42,6 @@ jobs:
           # list of Docker images to use as base name for tags
           images: |
             us-central1-docker.pkg.dev/pomerium-public-prd/ingress-controller/ingress-controller
-            docker.cloudsmith.io/pomerium/ingress-controller/ingress-controller
           # branch pushes get the branch name; releases get semver tags
           tags: |
             type=ref,event=branch
@@ -57,7 +59,7 @@ jobs:
         uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3.0.0
         with:
           project_id: ${{ secrets.GCP_PRODUCTION_PROJECT_ID }}
-          credentials_json: ${{ secrets.GCP_SERVICE_ACCOUNT }}
+          workload_identity_provider: projects/95775604221/locations/global/workloadIdentityPools/github-actions/providers/github
 
       - name: gcloud sdk
         uses: google-github-actions/setup-gcloud@aa5489c8933f4cc7a4f7d45035b3b1440c9c10db # v3.0.1
@@ -66,13 +68,6 @@ jobs:
 
       - name: gcloud auth configure-docker
         run: gcloud auth configure-docker us-central1-docker.pkg.dev
-
-      - name: Log in to cloudsmith registry
-        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
-        with:
-          registry: docker.cloudsmith.io
-          username: ${{ secrets.CLOUDSMITH_USER }}
-          password: ${{ secrets.CLOUDSMITH_API_KEY }}
 
       - name: Build
         env:
