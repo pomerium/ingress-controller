@@ -1,10 +1,15 @@
-name: Docker Main
+name: Docker
 permissions:
   contents: read
 on:
   push:
     branches:
       - main
+      - "[0-9]+-[0-9]+-*"
+      - "experimental/*"
+  release:
+    types:
+      - published
 
 jobs:
   publish:
@@ -18,6 +23,13 @@ jobs:
         with:
           fetch-depth: 0
 
+      - name: Check image reference
+        if: github.event_name == 'release'
+        # check that docker image reference is the same as the release tag
+        env:
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+        run: ./scripts/check-image-tag.sh "$RELEASE_TAG"
+
       - name: Setup Go
         uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
         with:
@@ -30,9 +42,11 @@ jobs:
           # list of Docker images to use as base name for tags
           images: |
             us-central1-docker.pkg.dev/pomerium-public-prd/ingress-controller/ingress-controller
-          # generate Docker tags based on the following events/attributes
+          # branch pushes get the branch name; releases get semver tags
           tags: |
             type=ref,event=branch
+            type=semver,pattern={{raw}}
+            type=semver,pattern=v{{major}}.{{minor}}
             type=sha
           labels: |
             org.opencontainers.image.licenses=LicenseRef-Pomerium-Community-Edition-1.0
@@ -60,7 +74,7 @@ jobs:
           POMERIUM_OFFICIAL_BUILD: "1"
         run: make build-ci
 
-      - name: Docker Publish - Main
+      - name: Docker Publish
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: .
