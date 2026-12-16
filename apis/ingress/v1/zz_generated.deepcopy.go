@@ -223,10 +223,20 @@ func (in *DownstreamMTLS) DeepCopyInto(out *DownstreamMTLS) {
 		*out = make([]byte, len(*in))
 		copy(*out, *in)
 	}
+	if in.CASecret != nil {
+		in, out := &in.CASecret, &out.CASecret
+		*out = new(string)
+		**out = **in
+	}
 	if in.CRL != nil {
 		in, out := &in.CRL, &out.CRL
 		*out = make([]byte, len(*in))
 		copy(*out, *in)
+	}
+	if in.CRLSecret != nil {
+		in, out := &in.CRLSecret, &out.CRLSecret
+		*out = new(string)
+		**out = **in
 	}
 	if in.Enforcement != nil {
 		in, out := &in.Enforcement, &out.Enforcement

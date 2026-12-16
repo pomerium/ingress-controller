@@ -190,5 +190,26 @@ func fetchConfigSecrets(ctx context.Context, client client.Client, cfg *model.Co
 
 			return cfg.StorageSecrets.Validate()
 		},
+		// additional secrets
+		func() error {
+			var references []string
+			if s.DownstreamMTLS != nil && s.DownstreamMTLS.CASecret != nil {
+				references = append(references, *s.DownstreamMTLS.CASecret)
+			}
+			if s.DownstreamMTLS != nil && s.DownstreamMTLS.CRLSecret != nil {
+				references = append(references, *s.DownstreamMTLS.CRLSecret)
+			}
+
+			cfg.AdditionalSecrets = map[string]*corev1.Secret{}
+			for _, reference := range references {
+				secret, err := get(reference)()
+				if err != nil {
+					return fmt.Errorf("error retrieving secret %s: %w", reference, err)
+				}
+				cfg.AdditionalSecrets[reference] = secret
+			}
+
+			return nil
+		},
 	)
 }

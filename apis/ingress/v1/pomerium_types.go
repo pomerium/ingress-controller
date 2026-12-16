@@ -247,9 +247,23 @@ type DownstreamMTLS struct {
 	// CA is a bundle of PEM-encoded X.509 certificates that will be treated as trust anchors when verifying client certificates.
 	// +optional
 	CA []byte `json:"ca,omitempty"`
+	// CASecret is a reference to a secret containing the CA. The key should be ca.crt.
+	//
+	// +kubebuilder:validation:Optional
+	// +kubebuilder:validation:Type=string
+	// +kubebuilder:validation:MinLength=1
+	// +kubebuilder:validation:Format="namespace/name"
+	CASecret *string `json:"caSecret"`
 	// CRL is a bundle of PEM-encoded certificate revocation lists to be consulted during certificate validation.
 	// +optional
 	CRL []byte `json:"crl,omitempty"`
+	// CRLSecret is a reference to a secret containing the CRL. The key should be ca.crl.
+	//
+	// +kubebuilder:validation:Optional
+	// +kubebuilder:validation:Type=string
+	// +kubebuilder:validation:MinLength=1
+	// +kubebuilder:validation:Format="namespace/name"
+	CRLSecret *string `json:"crlSecret"`
 	// Enforcement controls Pomerium's behavior when a client does not present a trusted client certificate.
 	// +optional
 	// +kubebuilder:validation:Optional

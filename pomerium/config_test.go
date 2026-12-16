@@ -57,9 +57,19 @@ func TestApplyConfig_DownstreamMTLS(t *testing.T) {
 			&v1.DownstreamMTLS{CA: []byte{1, 2, 3, 4}},
 		},
 		{
+			"ca secret",
+			&pb.DownstreamMtlsSettings{Ca: proto.String("AQIDBA==")},
+			&v1.DownstreamMTLS{CASecret: new("s1")},
+		},
+		{
 			"crl",
 			&pb.DownstreamMtlsSettings{Crl: proto.String("BQYHCA==")},
 			&v1.DownstreamMTLS{CRL: []byte{5, 6, 7, 8}},
+		},
+		{
+			"crl secret",
+			&pb.DownstreamMtlsSettings{Crl: proto.String("BQYHCA==")},
+			&v1.DownstreamMTLS{CRLSecret: new("s2")},
 		},
 		{
 			"policy_with_default_deny",
@@ -116,6 +126,18 @@ func TestApplyConfig_DownstreamMTLS(t *testing.T) {
 			Pomerium: v1.Pomerium{
 				Spec: v1.PomeriumSpec{
 					DownstreamMTLS: tc.mtls,
+				},
+			},
+			AdditionalSecrets: map[string]*corev1.Secret{
+				"s1": {
+					Data: map[string][]byte{
+						model.CAKey: {1, 2, 3, 4},
+					},
+				},
+				"s2": {
+					Data: map[string][]byte{
+						model.CRLKey: {5, 6, 7, 8},
+					},
 				},
 			},
 		}
