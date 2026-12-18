@@ -27,7 +27,6 @@ jobs:
           # list of Docker images to use as base name for tags
           images: |
             pomerium/ingress-controller
-            docker.cloudsmith.io/pomerium/ingress-controller/ingress-controller
           # generate Docker tags based on the following events/attributes
           tags: |
             type=ref,event=branch
@@ -41,13 +40,6 @@ jobs:
         with:
           username: ${{ secrets.DOCKERHUB_USER }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
-
-      - name: Log in to cloudsmith registry
-        uses: docker/login-action@650006c6eb7dba73a995cc03b0b2d7f5ca915bee
-        with:
-          registry: docker.cloudsmith.io
-          username: ${{ secrets.CLOUDSMITH_USER }}
-          password: ${{ secrets.CLOUDSMITH_API_KEY }}
 
       - name: Build
         run: make build-ci
