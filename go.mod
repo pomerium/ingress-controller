@@ -18,10 +18,10 @@ require (
 	github.com/iancoleman/strcase v0.3.0
 	github.com/martinlindhe/base36 v1.1.1
 	github.com/open-policy-agent/opa v1.22.4
-	github.com/pomerium/pomerium v0.34.1-0.20261215215543-8da1499db645
-	github.com/pomerium/pomerium/pkg/grpc/config v0.34.1-0.20261215215543-8da1499db645
-	github.com/pomerium/pomerium/pkg/grpc/databroker v0.34.1-0.20261215215543-8da1499db645
-	github.com/pomerium/sdk-go v0.0.10-0.20261211011132-a54f70a3ccaf
+	github.com/pomerium/pomerium v0.34.1-0.20261218154939-99fddc37be14
+	github.com/pomerium/pomerium/pkg/grpc/config v0.34.1-0.20261218154939-99fddc37be14
+	github.com/pomerium/pomerium/pkg/grpc/databroker v0.34.1-0.20261218154939-99fddc37be14
+	github.com/pomerium/sdk-go v0.0.11-0.20261218032406-4819214f54b1
 	github.com/rs/zerolog v1.35.1
 	github.com/sergi/go-diff v1.4.5
 	github.com/spf13/cobra v1.10.2
@@ -61,7 +61,7 @@ require (
 	cloud.google.com/go/iam v1.15.1 // indirect
 	cloud.google.com/go/monitoring v1.31.0 // indirect
 	cloud.google.com/go/storage v1.71.1 // indirect
-	connectrpc.com/connect/v2 v2.0.0 // indirect
+	connectrpc.com/connect/v2 v2.0.1 // indirect
 	connectrpc.com/grpchealth v1.5.0 // indirect
 	connectrpc.com/grpcreflect v1.3.1 // indirect
 	connectrpc.com/otelconnect v0.12.0 // indirect
