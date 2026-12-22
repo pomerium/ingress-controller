@@ -18,10 +18,10 @@ require (
 	github.com/iancoleman/strcase v0.3.0
 	github.com/martinlindhe/base36 v1.1.1
 	github.com/open-policy-agent/opa v1.22.4
-	github.com/pomerium/pomerium v0.34.1-0.20261221131533-6f45ce9ca5ab
-	github.com/pomerium/pomerium/pkg/grpc/config v0.34.1-0.20261221131533-6f45ce9ca5ab
-	github.com/pomerium/pomerium/pkg/grpc/databroker v0.34.1-0.20261221131533-6f45ce9ca5ab
-	github.com/pomerium/sdk-go v0.0.11-0.20261218161109-e990dd3dbe6f
+	github.com/pomerium/pomerium v0.34.1-0.20261222133040-f1a2d6fdccf7
+	github.com/pomerium/pomerium/pkg/grpc/config v0.34.1-0.20261222133040-f1a2d6fdccf7
+	github.com/pomerium/pomerium/pkg/grpc/databroker v0.34.1-0.20261222133040-f1a2d6fdccf7
+	github.com/pomerium/sdk-go v0.0.11-0.20261222144830-fb7c5713a371
 	github.com/rs/zerolog v1.35.1
 	github.com/sergi/go-diff v1.4.5
 	github.com/spf13/cobra v1.10.2
@@ -265,7 +265,7 @@ require (
 	github.com/pkg/errors v0.9.1 // indirect
 	github.com/planetscale/vtprotobuf v0.6.1-0.20240319094008-0393e58bdf10 // indirect
 	github.com/pmezard/go-difflib v1.0.1-0.20181226105442-5d4384ee4fb2 // indirect
-	github.com/pomerium/datasource v0.34.1-0.20261218032526-adacdec6b2d8 // indirect
+	github.com/pomerium/datasource v0.34.1-0.20261222132514-c3989cf4b81b // indirect
 	github.com/pomerium/envoy-custom v1.37.0-rc3.0.20261208184405-ab2d74eef7b3 // indirect
 	github.com/pomerium/protoutil v0.0.0-20261218032356-06a6a8900b91 // indirect
 	github.com/pomerium/webauthn v0.0.0-20261217232949-1922d3ff74b6 // indirect
