@@ -696,6 +696,11 @@ func (in *PomeriumSpec) DeepCopyInto(out *PomeriumSpec) {
 		*out = new(bool)
 		**out = **in
 	}
+	if in.RejectPathSemicolons != nil {
+		in, out := &in.RejectPathSemicolons, &out.RejectPathSemicolons
+		*out = new(bool)
+		**out = **in
+	}
 	if in.PathWithEscapedSlashesAction != nil {
 		in, out := &in.PathWithEscapedSlashesAction, &out.PathWithEscapedSlashesAction
 		*out = new(string)

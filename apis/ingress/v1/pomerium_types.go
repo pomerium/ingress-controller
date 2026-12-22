@@ -458,6 +458,14 @@ type PomeriumSpec struct {
 	// +kubebuilder:validation:Optional
 	MergeSlashes *bool `json:"mergeSlashes,omitempty"`
 
+	// RejectPathSemicolons controls whether requests with a semicolon in the URI
+	// path, either literal or percent-encoded (%3B), will be rejected with a 400
+	// response. Semicolons in the query string are always allowed. Defaults to
+	// true.
+	//
+	// +kubebuilder:validation:Optional
+	RejectPathSemicolons *bool `json:"rejectPathSemicolons,omitempty"`
+
 	// PathWithEscapedSlashesAction controls the behavior for a request with an
 	// escaped slash or backslash character in the URI path. This operation will
 	// occur before path normalization and the merge slashes operation. The
