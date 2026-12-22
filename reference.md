@@ -357,6 +357,17 @@ PomeriumSpec defines Pomerium-specific configuration parameters.
         <tr>
             <td>
                 <p>
+                <code>rejectPathSemicolons</code>&#160;&#160;
+                    <strong>boolean</strong>&#160;
+                </p>
+                <p>
+                    RejectPathSemicolons controls whether requests with a semicolon in the URI path, either literal or percent-encoded (%3B), will be rejected with a 400 response. Semicolons in the query string are always allowed. Defaults to true.
+                </p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+                <p>
                 <code>runtimeFlags</code>&#160;&#160;
                     <strong>map[string]boolean</strong>
                 </p>

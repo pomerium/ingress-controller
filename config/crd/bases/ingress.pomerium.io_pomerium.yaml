@@ -640,6 +640,13 @@ spec:
                 items:
                   type: string
                 type: array
+              rejectPathSemicolons:
+                description: |-
+                  RejectPathSemicolons controls whether requests with a semicolon in the URI
+                  path, either literal or percent-encoded (%3B), will be rejected with a 400
+                  response. Semicolons in the query string are always allowed. Defaults to
+                  true.
+                type: boolean
               runtimeFlags:
                 additionalProperties:
                   type: boolean
