@@ -18,9 +18,9 @@ require (
 	github.com/iancoleman/strcase v0.3.0
 	github.com/martinlindhe/base36 v1.1.1
 	github.com/open-policy-agent/opa v1.22.4
-	github.com/pomerium/pomerium v0.34.1-0.20261222133040-f1a2d6fdccf7
-	github.com/pomerium/pomerium/pkg/grpc/config v0.34.1-0.20261222133040-f1a2d6fdccf7
-	github.com/pomerium/pomerium/pkg/grpc/databroker v0.34.1-0.20261222133040-f1a2d6fdccf7
+	github.com/pomerium/pomerium v0.34.1-0.20261224025309-694ee784310f
+	github.com/pomerium/pomerium/pkg/grpc/config v0.34.1-0.20261224025309-694ee784310f
+	github.com/pomerium/pomerium/pkg/grpc/databroker v0.34.1-0.20261224025309-694ee784310f
 	github.com/pomerium/sdk-go v0.0.11-0.20261222144830-fb7c5713a371
 	github.com/rs/zerolog v1.35.1
 	github.com/sergi/go-diff v1.4.5
@@ -287,7 +287,7 @@ require (
 	github.com/segmentio/encoding v0.5.4 // indirect
 	github.com/shirou/gopsutil/v3 v3.24.5 // indirect
 	github.com/shirou/gopsutil/v4 v4.26.11 // indirect
-	github.com/shoenig/go-m1cpu v0.1.6 // indirect
+	github.com/shoenig/go-m1cpu v0.2.4 // indirect
 	github.com/shogo82148/go-sfv v0.3.6 // indirect
 	github.com/sirupsen/logrus v1.10.2 // indirect
 	github.com/sourcegraph/conc v0.3.1-0.20240121214520-5f936abd7ae8 // indirect
