@@ -11,6 +11,10 @@ on:
         description: Branch to update (empty = main and the latest release branch)
         required: false
         type: string
+  pull_request:
+    paths:
+      - .github/workflows/update-dependencies.yaml
+      - scripts/update-dependencies
 
 jobs:
   branches:
@@ -23,6 +27,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           INPUT_BRANCH: ${{ inputs.branch }}
+        shell: bash
         run: |
           if [ -n "$INPUT_BRANCH" ]; then
             branches="$(jq -cn --arg b "$INPUT_BRANCH" '[$b]')"
@@ -30,6 +35,13 @@ jobs:
             tag="$(gh release view --repo "$GITHUB_REPOSITORY" --json tagName --jq .tagName)"
             release_branch="$(echo "$tag" | sed -E 's/^v?([0-9]+)[.]([0-9]+)[.].*$/\1-\2-0/')"
             branches="$(jq -cn --arg b "$release_branch" '["main", $b] | unique')"
+            if [ "$GITHUB_EVENT_NAME" = "pull_request" ]; then
+              branches="$(gh api --paginate "repos/$GITHUB_REPOSITORY/branches?per_page=100" --jq '.[].name' \
+                | grep -E '^[0-9]+-[0-9]+-0$' \
+                | sort -t- -k1,1n -k2,2n \
+                | awk -v from="$release_branch" '$0 == from { on = 1 } on' \
+                | jq -Rcn '["main"] + [inputs]')"
+            fi
           fi
           echo "branches=$branches" >> "$GITHUB_OUTPUT"
 
@@ -44,23 +56,43 @@ jobs:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ matrix.branch }}
+          ref: ${{ github.event_name == 'pull_request' && matrix.branch == 'main' && github.sha || matrix.branch }}
+
+      - name: Get Update Script
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api -H "Accept: application/vnd.github.raw" \
+            "repos/$GITHUB_REPOSITORY/contents/scripts/update-dependencies?ref=$GITHUB_SHA" \
+            > "$RUNNER_TEMP/update-dependencies"
+          chmod +x "$RUNNER_TEMP/update-dependencies"
 
       - name: Setup Mise
         uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
 
       - name: Update Tools
-        run: ./scripts/update-dependencies tools
+        run: |
+          "$RUNNER_TEMP/update-dependencies" tools \
+            golang@minor \
+            golangci-lint@major \
+            kustomize \
+            action-validator
 
       # release branches stay pinned to their pomerium release
       - name: Update Pomerium Dependencies
         if: matrix.branch == 'main'
-        run: ./scripts/update-dependencies pomerium
+        run: |
+          mise exec -- "$RUNNER_TEMP/update-dependencies" go-modules \
+            github.com/pomerium/pomerium@main \
+            github.com/pomerium/pomerium/pkg/grpc/config@main \
+            github.com/pomerium/pomerium/pkg/grpc/databroker@main \
+            github.com/pomerium/sdk-go@main
 
       - name: Generate
-        run: make generate
+        run: mise exec -- make generate
 
       - name: Create CI token
+        if: github.event_name != 'pull_request'
         id: ci-token
         uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
         with:
@@ -71,6 +103,7 @@ jobs:
           permission-workflows: write
 
       - name: Create Pull Request
+        if: github.event_name != 'pull_request'
         uses: peter-evans/create-pull-request@3ffccacd46053766916f087ce41d627c0b8cf2d1 # v8.1.3
         with:
           author: pomerium-ci-bot[bot] <346165314+pomerium-ci-bot[bot]@users.noreply.github.com>
