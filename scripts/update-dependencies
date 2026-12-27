@@ -18,6 +18,9 @@ get-tool-version() {
 
 	require-command mise
 
+	if ! awk -v tool="$_tool" '$1 == tool { found=1 } END { exit !found }' .tool-versions; then
+		return 0
+	fi
 	mise current "$_tool" | awk '{print $1; exit}'
 }
 
@@ -37,6 +40,10 @@ get-commit-sha() {
 # A tool that the branch does not pin is skipped.
 update-tools() {
 	require-command mise
+	if [ "$#" -eq 0 ]; then
+		echo "At least one tool is required" >&2
+		return 1
+	fi
 
 	local _spec _tool _line _current
 	local -a _upgrades=()
