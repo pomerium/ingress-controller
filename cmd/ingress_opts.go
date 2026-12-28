@@ -41,14 +41,17 @@ const (
 	syncAPIToken               = "sync-api-token" //nolint:gosec
 )
 
-func (s *ingressControllerOpts) setupFlags(flags *pflag.FlagSet) {
+// defaultGlobalSettings is the name of the Pomerium CRD used by the all-in-one command by default.
+const defaultGlobalSettings = "global"
+
+func (s *ingressControllerOpts) setupFlags(flags *pflag.FlagSet, defaultSettings string) {
 	flags.StringVar(&s.ClassName, ingressClassControllerName, ingress.DefaultClassControllerName, "IngressClass controller name")
 	flags.BoolVar(&s.GatewayAPIEnabled, experimentalGatewayAPI, false, "experimental support for the Kubernetes Gateway API")
 	flags.StringVar(&s.GatewayClassName, gatewayClassControllerName, gateway.DefaultClassControllerName, "GatewayClass controller name")
 	flags.StringVar(&s.AnnotationPrefix, annotationPrefix, ingress.DefaultAnnotationPrefix, "Ingress annotation prefix")
 	flags.StringSliceVar(&s.Namespaces, namespaces, nil, "namespaces to watch, or none to watch all namespaces")
 	flags.StringVar(&s.UpdateStatusFromService, updateStatusFromService, "", "update ingress status from given service status (pomerium-proxy)")
-	flags.StringVar(&s.GlobalSettings, globalSettings, "global",
+	flags.StringVar(&s.GlobalSettings, globalSettings, defaultSettings,
 		fmt.Sprintf("namespace/name to a resource of type %s/Settings", icsv1.GroupVersion.Group))
 	flags.StringVar(&s.SyncAPIURL, syncAPIURL, "", "unified API sync URL")
 	flags.StringVar(&s.SyncAPINamespaceID, syncAPINamespaceID, "", "unified API sync namespace ID")

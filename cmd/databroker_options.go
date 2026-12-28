@@ -43,11 +43,22 @@ func (o *dataBrokerOptions) setupFlags(flags *pflag.FlagSet) {
 	flags.StringSliceVar(&o.ServiceURLs, "databroker-service-urls", nil, "the databroker service urls, defaults to localhost")
 }
 
+// apply overrides dst with any explicitly set options, leaving existing values otherwise.
 func (o *dataBrokerOptions) apply(dst *config.Config) {
 	if o.ClusterNodeID != "" {
 		dst.Options.DataBroker.ClusterNodeID = null.StringFrom(o.ClusterNodeID)
+		if dst.Options.DataBroker.ClusterLeaderID.Valid {
+			// a default leader is only set for a single replica, which leads itself
+			dst.Options.DataBroker.ClusterLeaderID = dst.Options.DataBroker.ClusterNodeID
+		}
 	}
-	dst.Options.DataBroker.ClusterNodes = config.DataBrokerClusterNodes(o.ClusterNodes)
+	if len(o.ClusterNodes) > 0 || o.Replicas > 0 {
+		// a default leader does not apply to an explicit set of nodes
+		dst.Options.DataBroker.ClusterLeaderID = null.String{}
+	}
+	if len(o.ClusterNodes) > 0 {
+		dst.Options.DataBroker.ClusterNodes = config.DataBrokerClusterNodes(o.ClusterNodes)
+	}
 	if o.RaftBindAddress != "" {
 		dst.Options.DataBroker.RaftBindAddress = null.StringFrom(o.RaftBindAddress)
 	}
@@ -64,7 +75,9 @@ func (o *dataBrokerOptions) apply(dst *config.Config) {
 	if o.Replicas == 1 {
 		dst.Options.DataBroker.ClusterLeaderID = dst.Options.DataBroker.ClusterNodeID
 	}
-	dst.Options.DataBroker.ServiceURLs = o.ServiceURLs
+	if len(o.ServiceURLs) > 0 {
+		dst.Options.DataBroker.ServiceURLs = o.ServiceURLs
+	}
 }
 
 func getDataBrokerConnection(ctx context.Context, cfg *config.Config) (*grpc.ClientConn, error) {

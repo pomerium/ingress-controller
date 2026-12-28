@@ -157,7 +157,7 @@ func (s *allCmd) setupFlags() error {
 		}
 	}
 
-	s.ingressControllerOpts.setupFlags(flags)
+	s.ingressControllerOpts.setupFlags(flags, defaultGlobalSettings)
 	s.CertificateControllerOptions.setupFlags(flags)
 	s.DataBrokerOptions.setupFlags(flags)
 	s.DefaultOptions.setupFlags(flags)
@@ -265,6 +265,9 @@ func (s *allCmdParam) makeBootstrapConfig(ctx context.Context, opt allCmdOptions
 	s.cfg = *config.New(config.NewDefaultOptions())
 	s.cfg.EnvoyVersion = files.Lockfile().Version
 
+	// environment-derived defaults go first so that explicit flags override them
+	opt.DefaultOptions.apply(&s.cfg)
+
 	s.cfg.Options.Services = strings.Join(opt.services, ",")
 	s.cfg.Options.Addr = opt.serverAddr
 	s.cfg.Options.GRPCAddr = opt.grpcAddr
@@ -330,7 +333,6 @@ func (s *allCmdParam) makeBootstrapConfig(ctx context.Context, opt allCmdOptions
 	s.cfg.Options.SSHAddr = opt.sshAddr
 
 	opt.DataBrokerOptions.apply(&s.cfg)
-	opt.DefaultOptions.apply(&s.cfg)
 
 	if err := s.applyBootstrapIngress(ctx, opt.syncAPIIngress, opt.AnnotationPrefix); err != nil {
 		return err
