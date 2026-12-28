@@ -56,6 +56,8 @@ const (
 	StorageConnectionStringKey = "connection"
 	// CAKey is certificate authority secret key
 	CAKey = "ca.crt"
+	// CRLKey is the certificate revocation list secret key.
+	CRLKey = "ca.crl"
 	// SSHPrivateKey is the ssh privatekey secret key
 	SSHPrivateKey = "ssh-privatekey"
 	// MCPServer indicates this route is an MCP server without any additional configuration
@@ -182,6 +184,8 @@ type Config struct {
 	SSHSecrets SSHSecrets
 	// StorageSecrets represent databroker storage settings
 	StorageSecrets StorageSecrets
+	// AdditionalSecrets are additionally referenced secrets
+	AdditionalSecrets map[string]*corev1.Secret
 }
 
 // IngressConfig represents ingress and all other required resources
