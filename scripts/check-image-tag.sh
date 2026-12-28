@@ -7,7 +7,7 @@ if [[ -z "${want}" ]]; then
     exit 1
 fi
 
-img=$(yq eval '.spec.template.spec.containers[0].image' config/pomerium/deployment/image.yaml)
+img=$(yq eval '.spec.template.spec.containers[0].image' config/pomerium/statefulset/image.yaml)
 tag=${img#pomerium/ingress-controller:}
 if [[ "${tag}" != "${want}" ]]; then
     echo "Image tag mismatch: ${tag} != ${want}"

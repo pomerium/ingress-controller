@@ -206,7 +206,7 @@ dev-install:
 	@echo "==> $@"
 	@echo "deleting pods..."
 	#@kubectl delete --force --selector app.kubernetes.io/name=pomerium pods || true
-	@kubectl delete deployment/pomerium -n pomerium --wait || true
+	@kubectl delete statefulset/pomerium -n pomerium --wait || true
 	@kustomize build config/dev/local --load-restrictor LoadRestrictionsNone | kubectl apply --filename -
 
 .PHONY: dev-logs
