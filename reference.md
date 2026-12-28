@@ -312,6 +312,18 @@ PomeriumSpec defines Pomerium-specific configuration parameters.
         <tr>
             <td>
                 <p>
+                <code>oidcBridge</code>&#160;&#160;
+                    <strong>object</strong>&#160;
+                    (<a href="#oidcbridge">oidcBridge</a>)
+                </p>
+                <p>
+                    OIDCBridge configures the default OIDC bridge settings for all routes. A route may override these settings entirely with the oidc_bridge, oidc_bridge_redirect_uris and oidc_bridge_secret Ingress annotations.
+                </p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+                <p>
                 <code>otel</code>&#160;&#160;
                     <strong>object</strong>&#160;
                     (<a href="#otel">otel</a>)
@@ -351,6 +363,17 @@ PomeriumSpec defines Pomerium-specific configuration parameters.
                 </p>
                 <p>
                     ProgrammaticRedirectDomains specifies a list of domains that can be used for <a href="https://www.pomerium.com/docs/capabilities/programmatic-access">programmatic redirects</a>.
+                </p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+                <p>
+                <code>rejectPathSemicolons</code>&#160;&#160;
+                    <strong>boolean</strong>&#160;
+                </p>
+                <p>
+                    RejectPathSemicolons controls whether requests with a semicolon in the URI path, either literal or percent-encoded (%3B), will be rejected with a 400 response. Semicolons in the query string are always allowed. Defaults to true.
                 </p>
             </td>
         </tr>
@@ -774,6 +797,19 @@ DownstreamMTLS sets the <a href="https://www.pomerium.com/docs/reference/downstr
         <tr>
             <td>
                 <p>
+                <code>caSecret</code>&#160;&#160;
+                    <strong>string</strong>&#160;
+                    (namespace/name)
+                </p>
+                <p>
+                    CASecret is a reference to a secret containing the CA. The key should be ca.crt.
+                </p>
+                Format: reference to Kubernetes resource with namespace prefix: <code>namespace/name</code> format.
+            </td>
+        </tr>
+        <tr>
+            <td>
+                <p>
                 <code>crl</code>&#160;&#160;
                     <strong>string</strong>&#160;
                     (byte)
@@ -782,6 +818,19 @@ DownstreamMTLS sets the <a href="https://www.pomerium.com/docs/reference/downstr
                     CRL is a bundle of PEM-encoded certificate revocation lists to be consulted during certificate validation.
                 </p>
                 Format: base64 encoded binary data.
+            </td>
+        </tr>
+        <tr>
+            <td>
+                <p>
+                <code>crlSecret</code>&#160;&#160;
+                    <strong>string</strong>&#160;
+                    (namespace/name)
+                </p>
+                <p>
+                    CRLSecret is a reference to a secret containing the CRL. The key should be ca.crl.
+                </p>
+                Format: reference to Kubernetes resource with namespace prefix: <code>namespace/name</code> format.
             </td>
         </tr>
         <tr>
@@ -843,6 +892,19 @@ Enterprise options for the embedded enterprise console.
         <tr>
             <td>
                 <p>
+                <code>analyticsCollectInterval</code>&#160;&#160;
+                    <strong>string</strong>&#160;
+                    (duration)
+                </p>
+                <p>
+                    The period for analytics data collection and export to the cloud.
+                </p>
+                Format: a duration string like "22s" as parsed by Golang time.ParseDuration.
+            </td>
+        </tr>
+        <tr>
+            <td>
+                <p>
                 <code>analyticsUrl</code>&#160;&#160;
                     <strong>string</strong>&#160;
                     (uri)
@@ -851,19 +913,6 @@ Enterprise options for the embedded enterprise console.
                     The analytics URL.
                 </p>
                 Format: an URI as parsed by Golang net/url.ParseRequestURI.
-            </td>
-        </tr>
-        <tr>
-            <td>
-                <p>
-                <code>analytics_collect_interval</code>&#160;&#160;
-                    <strong>string</strong>&#160;
-                    (duration)
-                </p>
-                <p>
-                    The period for analytics data collection and export to the cloud.
-                </p>
-                Format: a duration string like "22s" as parsed by Golang time.ParseDuration.
             </td>
         </tr>
         <tr>
@@ -1014,12 +1063,150 @@ Enterprise options for the embedded enterprise console.
         <tr>
             <td>
                 <p>
+                <code>directoryProviderRefreshInterval</code>&#160;&#160;
+                    <strong>string</strong>&#160;
+                    (duration)
+                </p>
+                <p>
+                    The directory provider refresh interval.
+                </p>
+                Format: a duration string like "22s" as parsed by Golang time.ParseDuration.
+            </td>
+        </tr>
+        <tr>
+            <td>
+                <p>
+                <code>directoryProviderRefreshTimeout</code>&#160;&#160;
+                    <strong>string</strong>&#160;
+                    (duration)
+                </p>
+                <p>
+                    The directory provider refresh timeout.
+                </p>
+                Format: a duration string like "22s" as parsed by Golang time.ParseDuration.
+            </td>
+        </tr>
+        <tr>
+            <td>
+                <p>
+                <code>disableFeedbackWidget</code>&#160;&#160;
+                    <strong>boolean</strong>&#160;
+                </p>
+                <p>
+                    Disables the feedback widget.
+                </p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+                <p>
+                <code>disableRemoteDiagnostics</code>&#160;&#160;
+                    <strong>boolean</strong>&#160;
+                </p>
+                <p>
+                    Disables remote diagnostics.
+                </p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+                <p>
+                <code>enableSessionRecordingQuerierCache</code>&#160;&#160;
+                    <strong>boolean</strong>&#160;
+                </p>
+                <p>
+                    Indexes remote session recording metadata locally for more efficient querying.
+                </p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+                <p>
+                <code>licenseKeyValidateOffline</code>&#160;&#160;
+                    <strong>boolean</strong>&#160;
+                </p>
+                <p>
+                    Validates the license key offline, without contacting the license server.
+                </p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+                <p>
+                <code>logLevel</code>&#160;&#160;
+                    <strong>string</strong>&#160;
+                </p>
+                <p>
+                    The enterprise console log level. Defaults to info.
+                </p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+                <p>
+                <code>metricsAddress</code>&#160;&#160;
+                    <strong>string</strong>&#160;
+                </p>
+                <p>
+                    The address to expose console metrics in Prometheus format.
+                </p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+                <p>
+                <code>overrideCertificateName</code>&#160;&#160;
+                    <strong>string</strong>&#160;
+                </p>
+                <p>
+                    Overrides the certificate name used for the databroker connection.
+                </p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+                <p>
+                <code>prometheusDataDirectory</code>&#160;&#160;
+                    <strong>string</strong>&#160;
+                </p>
+                <p>
+                    The path to Prometheus data.
+                </p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+                <p>
+                <code>prometheusListenAddress</code>&#160;&#160;
+                    <strong>string</strong>&#160;
+                </p>
+                <p>
+                    The address the embedded Prometheus listens on, as host:port.
+                </p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+                <p>
+                <code>prometheusScrapeInterval</code>&#160;&#160;
+                    <strong>string</strong>&#160;
+                    (duration)
+                </p>
+                <p>
+                    The Prometheus scrape frequency.
+                </p>
+                Format: a duration string like "22s" as parsed by Golang time.ParseDuration.
+            </td>
+        </tr>
+        <tr>
+            <td>
+                <p>
                 <code>secret</code>&#160;&#160;
                     <strong>string</strong>&#160;
                     (namespace/name)
                 </p>
                 <p>
-                    Secret containing enterprise specific parameters. Supported keys: - database_encryption_key - database_url - directory_provider_options - license_key - session_recording_options
+                    Secret containing enterprise specific parameters. Supported keys: - database_encryption_key - database_url - directory_provider_options - license_key - prometheus_url - session_recording_options
                 </p>
                 Format: reference to Kubernetes resource with namespace prefix: <code>namespace/name</code> format.
             </td>
@@ -1404,6 +1591,52 @@ Match Subject Alt Names can be used to add an additional constraint when validat
     </tbody>
 </table>
 
+### `oidcBridge`
+
+OIDCBridge configures the default OIDC bridge settings for all routes. A route may override these settings entirely with the oidc_bridge, oidc_bridge_redirect_uris and oidc_bridge_secret Ingress annotations.
+
+<table>
+    <thead>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+                <p>
+                <code>enabled</code>&#160;&#160;
+                    <strong>boolean</strong>&#160;
+                </p>
+                <p>
+                    Enabled controls whether the OIDC bridge feature is enabled for all routes.
+                </p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+                <p>
+                <code>redirectUris</code>&#160;&#160;
+                    <strong>[]string</strong>&#160;
+                </p>
+                <p>
+                    List of allowed redirect_uris. By default allows any subpath of the configured route's `to` address.
+                </p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+                <p>
+                <code>secretRef</code>&#160;&#160;
+                    <strong>string</strong>&#160;
+                    (namespace/name)
+                </p>
+                <p>
+                    SecretRef references a `namespace/name` secret with the "client_secret" key, which is the client secret to use for upstream applications that do not support public clients / PKCE.
+                </p>
+                Format: reference to Kubernetes resource with namespace prefix: <code>namespace/name</code> format.
+            </td>
+        </tr>
+    </tbody>
+</table>
+
 ### `otel`
 
 OTEL sets the <a href="https://www.pomerium.com/docs/reference/tracing">OpenTelemetry Tracing</a>.
@@ -1626,6 +1859,18 @@ SSH sets the ssh settings.
                 </p>
                 <p>
                 </p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+                <p>
+                <code>twoPersonApprovalRequestTimeout</code>&#160;&#160;
+                    <strong>string</strong>&#160;
+                    (duration)
+                </p>
+                <p>
+                </p>
+                Format: a duration string like "22s" as parsed by Golang time.ParseDuration.
             </td>
         </tr>
         <tr>

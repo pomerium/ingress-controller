@@ -1,32 +1,121 @@
 name: Update Dependencies
+permissions:
+  contents: read
 
 on:
   schedule:
     - cron: "40 1 * * *"
   workflow_dispatch:
+    inputs:
+      branch:
+        description: Run from main. Choose a target branch or leave blank for main and the latest release.
+        required: false
+        type: string
+  pull_request:
+    branches:
+      - main
+    paths:
+      - .github/workflows/update-dependencies.yaml
+      - scripts/update-dependencies
+      - scripts/test-update-dependencies
 
 jobs:
-  update-dependencies:
+  branches:
     runs-on: ubuntu-latest
+    outputs:
+      branches: ${{ steps.branches.outputs.branches }}
+    steps:
+      - name: Checkout updater tests
+        if: github.event_name == 'pull_request'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Test updater
+        if: github.event_name == 'pull_request'
+        run: ./scripts/test-update-dependencies
+
+      - name: Get Branches
+        id: branches
+        env:
+          GH_TOKEN: ${{ github.token }}
+          INPUT_BRANCH: ${{ inputs.branch }}
+        shell: bash
+        run: |
+          if [ -n "$INPUT_BRANCH" ]; then
+            branches="$(jq -cn --arg b "$INPUT_BRANCH" '[$b]')"
+          else
+            tag="$(gh release view --repo "$GITHUB_REPOSITORY" --json tagName --jq .tagName)"
+            release_branch="$(echo "$tag" | sed -E 's/^v?([0-9]+)[.]([0-9]+)[.].*$/\1-\2-0/')"
+            branches="$(jq -cn --arg b "$release_branch" '["main", $b] | unique')"
+            if [ "$GITHUB_EVENT_NAME" = "pull_request" ]; then
+              branches="$(gh api --paginate "repos/$GITHUB_REPOSITORY/branches?per_page=100" --jq '.[].name' \
+                | ./scripts/update-dependencies release-branches "$release_branch")"
+            fi
+          fi
+          echo "branches=$branches" >> "$GITHUB_OUTPUT"
+
+  update-dependencies:
+    needs: branches
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        branch: ${{ fromJSON(needs.branches.outputs.branches) }}
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event_name == 'pull_request' && matrix.branch == 'main' && github.sha || matrix.branch }}
 
-      - name: Setup ASDF
-        uses: asdf-vm/actions/install@b7bcd026f18772e44fe1026d729e1611cc435d47 # v4.0.1
+      - name: Get Update Script
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api -H "Accept: application/vnd.github.raw" \
+            "repos/$GITHUB_REPOSITORY/contents/scripts/update-dependencies?ref=$GITHUB_SHA" \
+            > "$RUNNER_TEMP/update-dependencies"
+          chmod +x "$RUNNER_TEMP/update-dependencies"
+
+      - name: Setup Mise
+        uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
+
+      - name: Restore Go cache # saved by the test job in test.yaml
+        id: go-cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/go/pkg/mod
+            ~/.cache/go-build
+          key: go-${{ runner.os }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            go-${{ runner.os }}-
 
       - name: Update Tools
-        run: ./scripts/update-dependencies tools
+        run: |
+          "$RUNNER_TEMP/update-dependencies" tools \
+            golang@minor \
+            golangci-lint@major \
+            kustomize \
+            action-validator
 
+      # release branches stay pinned to their pomerium release
       - name: Update Pomerium Dependencies
-        run: ./scripts/update-dependencies pomerium
+        if: matrix.branch == 'main'
+        run: |
+          mise exec -- "$RUNNER_TEMP/update-dependencies" go-modules \
+            github.com/pomerium/pomerium@main \
+            github.com/pomerium/pomerium/pkg/grpc/config@main \
+            github.com/pomerium/pomerium/pkg/grpc/databroker@main \
+            github.com/pomerium/sdk-go@main
 
       - name: Generate
-        run: make generate
+        run: mise exec -- make generate
 
       - name: Create CI token
+        if: github.event_name != 'pull_request'
         id: ci-token
-        uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510 # v3.3.0
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
         with:
           client-id: ${{ secrets.POMERIUM_CI_APP_CLIENT_ID }}
           private-key: ${{ secrets.POMERIUM_CI_APP_PRIVATE_KEY }}
@@ -35,13 +124,15 @@ jobs:
           permission-workflows: write
 
       - name: Create Pull Request
-        uses: peter-evans/create-pull-request@5f6978faf089d4d20b00c7766989d076bb2fc7f1 # v8.1.1
+        if: github.event_name != 'pull_request'
+        uses: peter-evans/create-pull-request@3ffccacd46053766916f087ce41d627c0b8cf2d1 # v8.1.3
         with:
           author: pomerium-ci-bot[bot] <346165314+pomerium-ci-bot[bot]@users.noreply.github.com>
+          base: ${{ matrix.branch }}
           body: "This PR updates dependencies not managed by dependabot."
-          branch: ci/update-core
+          branch: ${{ matrix.branch == 'main' && 'ci/update-core' || format('ci/update-{0}', matrix.branch) }}
           commit-message: "ci: update dependencies"
           delete-branch: true
           labels: ci
-          title: "ci: update dependencies"
+          title: "${{ matrix.branch == 'main' && 'ci: update dependencies' || format('ci: update {0} dependencies', matrix.branch) }}"
           token: ${{ steps.ci-token.outputs.token }}

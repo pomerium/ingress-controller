@@ -51,6 +51,7 @@ func ApplyConfig(ctx context.Context, dst *pb.Config, src *model.Config) error {
 		{"dns", applyDNS},
 		{"ssh", applySSH},
 		{"request normalization", applyRequestNormalizationOptions},
+		{"oidc bridge", applyOIDCBridge},
 	}
 	if src.Spec.IdentityProvider != nil {
 		opts = append(opts, []applyOpt{
@@ -399,8 +400,30 @@ func applyDownstreamMTLS(_ context.Context, dst *pb.Config, src *model.Config) e
 	if len(src.Spec.DownstreamMTLS.CA) > 0 {
 		dst.Settings.DownstreamMtls.Ca = proto.String(base64.StdEncoding.EncodeToString(src.Spec.DownstreamMTLS.CA))
 	}
+	if src.Spec.DownstreamMTLS.CASecret != nil {
+		secret, ok := src.AdditionalSecrets[*src.Spec.DownstreamMTLS.CASecret]
+		if !ok {
+			return fmt.Errorf("missing secret %s", *src.Spec.DownstreamMTLS.CASecret)
+		}
+		data, ok := secret.Data[model.CAKey]
+		if !ok {
+			return fmt.Errorf("missing secret data %s at %s", *src.Spec.DownstreamMTLS.CASecret, model.CAKey)
+		}
+		dst.Settings.DownstreamMtls.Ca = new(base64.StdEncoding.EncodeToString(data))
+	}
 	if len(src.Spec.DownstreamMTLS.CRL) > 0 {
 		dst.Settings.DownstreamMtls.Crl = proto.String(base64.StdEncoding.EncodeToString(src.Spec.DownstreamMTLS.CRL))
+	}
+	if src.Spec.DownstreamMTLS.CRLSecret != nil {
+		secret, ok := src.AdditionalSecrets[*src.Spec.DownstreamMTLS.CRLSecret]
+		if !ok {
+			return fmt.Errorf("missing secret %s", *src.Spec.DownstreamMTLS.CRLSecret)
+		}
+		data, ok := secret.Data[model.CRLKey]
+		if !ok {
+			return fmt.Errorf("missing secret data %s at %s", *src.Spec.DownstreamMTLS.CRLSecret, model.CRLKey)
+		}
+		dst.Settings.DownstreamMtls.Crl = new(base64.StdEncoding.EncodeToString(data))
 	}
 	if src.Spec.DownstreamMTLS.Enforcement != nil {
 		switch strings.ToLower(*src.Spec.DownstreamMTLS.Enforcement) {
@@ -450,6 +473,31 @@ func applyCircuitBreakerThresholds(_ context.Context, dst *pb.Config, src *model
 		MaxRetries:         src.Spec.CircuitBreakerThresholds.MaxRetries,
 		MaxConnectionPools: src.Spec.CircuitBreakerThresholds.MaxConnectionPools,
 	}
+	return nil
+}
+
+func applyOIDCBridge(_ context.Context, dst *pb.Config, src *model.Config) error {
+	if src.Spec.OIDCBridge == nil {
+		dst.Settings.OidcBridge = nil
+		return nil
+	}
+
+	dst.Settings.OidcBridge = &pb.OIDCBridge{
+		Enabled:      src.Spec.OIDCBridge.Enabled,
+		RedirectUris: src.Spec.OIDCBridge.RedirectURIs,
+	}
+
+	if src.Spec.OIDCBridge.SecretRef != nil {
+		if src.OIDCBridgeSecret == nil {
+			return fmt.Errorf("secret %s was not fetched. this is a bug", *src.Spec.OIDCBridge.SecretRef)
+		}
+		clientSecret, err := getRequiredString(src.OIDCBridgeSecret.Data, model.OIDCBridgeClientSecretKey)
+		if err != nil {
+			return fmt.Errorf("secret %s: %w", *src.Spec.OIDCBridge.SecretRef, err)
+		}
+		dst.Settings.OidcBridge.ClientSecret = clientSecret
+	}
+
 	return nil
 }
 
@@ -515,12 +563,18 @@ func applySSH(_ context.Context, dst *pb.Config, src *model.Config) error {
 		dst.Settings.SshUserCaKey = nil
 	}
 
+	if src.Spec.SSH != nil && src.Spec.SSH.TwoPersonApprovalRequestTimeout != nil {
+		dst.Settings.SshTwoPersonApprovalRequestTimeout = durationpb.New(src.Spec.SSH.TwoPersonApprovalRequestTimeout.Duration)
+	} else {
+		dst.Settings.SshTwoPersonApprovalRequestTimeout = nil
+	}
 	return nil
 }
 
 func applyRequestNormalizationOptions(_ context.Context, p *pb.Config, c *model.Config) error {
 	p.Settings.NormalizePath = c.Spec.NormalizePath
 	p.Settings.MergeSlashes = c.Spec.MergeSlashes
+	p.Settings.RejectPathSemicolons = c.Spec.RejectPathSemicolons
 	if c.Spec.PathWithEscapedSlashesAction != nil {
 		switch *c.Spec.PathWithEscapedSlashesAction {
 		case "keep_unchanged":

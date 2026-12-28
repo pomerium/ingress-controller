@@ -247,9 +247,23 @@ type DownstreamMTLS struct {
 	// CA is a bundle of PEM-encoded X.509 certificates that will be treated as trust anchors when verifying client certificates.
 	// +optional
 	CA []byte `json:"ca,omitempty"`
+	// CASecret is a reference to a secret containing the CA. The key should be ca.crt.
+	//
+	// +kubebuilder:validation:Optional
+	// +kubebuilder:validation:Type=string
+	// +kubebuilder:validation:MinLength=1
+	// +kubebuilder:validation:Format="namespace/name"
+	CASecret *string `json:"caSecret"`
 	// CRL is a bundle of PEM-encoded certificate revocation lists to be consulted during certificate validation.
 	// +optional
 	CRL []byte `json:"crl,omitempty"`
+	// CRLSecret is a reference to a secret containing the CRL. The key should be ca.crl.
+	//
+	// +kubebuilder:validation:Optional
+	// +kubebuilder:validation:Type=string
+	// +kubebuilder:validation:MinLength=1
+	// +kubebuilder:validation:Format="namespace/name"
+	CRLSecret *string `json:"crlSecret"`
 	// Enforcement controls Pomerium's behavior when a client does not present a trusted client certificate.
 	// +optional
 	// +kubebuilder:validation:Optional
@@ -614,6 +628,14 @@ type PomeriumSpec struct {
 	// +kubebuilder:validation:Optional
 	MergeSlashes *bool `json:"mergeSlashes,omitempty"`
 
+	// RejectPathSemicolons controls whether requests with a semicolon in the URI
+	// path, either literal or percent-encoded (%3B), will be rejected with a 400
+	// response. Semicolons in the query string are always allowed. Defaults to
+	// true.
+	//
+	// +kubebuilder:validation:Optional
+	RejectPathSemicolons *bool `json:"rejectPathSemicolons,omitempty"`
+
 	// PathWithEscapedSlashesAction controls the behavior for a request with an
 	// escaped slash or backslash character in the URI path. This operation will
 	// occur before path normalization and the merge slashes operation. The
@@ -635,6 +657,37 @@ type PomeriumSpec struct {
 	//
 	// +optional
 	Enterprise *Enterprise `json:"enterprise,omitzero"`
+
+	// OIDCBridge configures the default OIDC bridge settings for all routes.
+	// A route may override these settings entirely with the oidc_bridge,
+	// oidc_bridge_redirect_uris and oidc_bridge_secret Ingress annotations.
+	//
+	// +kubebuilder:validation:Optional
+	OIDCBridge *OIDCBridge `json:"oidcBridge,omitempty"`
+}
+
+// OIDCBridge configures the OIDC bridge, which lets upstream applications
+// authenticate users via OpenID Connect with Pomerium acting as the provider.
+type OIDCBridge struct {
+	// Enabled controls whether the OIDC bridge feature is enabled for all routes.
+	//
+	// +kubebuilder:validation:Optional
+	Enabled *bool `json:"enabled,omitempty"`
+
+	// SecretRef references a `namespace/name` secret with the "client_secret" key, which
+	// is the client secret to use for upstream applications that do not support
+	// public clients / PKCE.
+	//
+	// +kubebuilder:validation:Optional
+	// +kubebuilder:validation:MinLength=1
+	// +kubebuilder:validation:Format="namespace/name"
+	SecretRef *string `json:"secretRef,omitempty"`
+
+	// List of allowed redirect_uris. By default allows any subpath of the configured
+	// route's `to` address.
+	//
+	// +kubebuilder:validation:Optional
+	RedirectURIs []string `json:"redirectUris,omitempty"`
 }
 
 // OTEL configures OpenTelemetry.
@@ -791,6 +844,9 @@ type SSH struct {
 	HostKeySecrets *[]string `json:"hostKeySecrets"`
 	// +kubebuilder:validation:Optional
 	UserCAKeySecret *string `json:"userCaKeySecret"`
+	// +kubebuilder:validation:Optional
+	// +kubebuilder:validation:Format=duration
+	TwoPersonApprovalRequestTimeout *metav1.Duration `json:"twoPersonApprovalRequestTimeout,omitempty"`
 }
 
 // CertificateAutoProvision are the settings for automatically provisioning certificates.

@@ -8,11 +8,6 @@ CRD_OPTIONS?=
 ENVTEST_K8S_VERSION?=$(shell go list -f '{{.Module.Version}}' k8s.io/api | sed -E 's/v0/1/; s/([0-9]+\.[0-9]+)\.[0-9]+/\1.x/')
 SETUP_ENVTEST=go run sigs.k8s.io/controller-runtime/tools/setup-envtest@v0.0.0-20251010203701-b9bccfd41914
 CONTROLLER_GEN=go run sigs.k8s.io/controller-tools/cmd/controller-gen@v0.18.0
-# Populate version variables
-# Add to compile time flags
-VERSION ?= $(shell git describe --tags)
-GITCOMMIT := $(shell git rev-parse --short HEAD)
-
 # Get the currently used golang install path (in GOPATH/bin, unless GOBIN is set)
 ifeq (,$(shell go env GOBIN))
 GOBIN=$(shell go env GOPATH)/bin
@@ -26,14 +21,8 @@ GOTAGS = -tags embed_pomerium
 
 POMERIUM_OFFICIAL_BUILD ?= 0
 GOLDFLAGS = \
-	-X github.com/pomerium/pomerium/internal/version.Version=$(shell go list -f '{{.Module.Version}}' github.com/pomerium/pomerium) \
-	-X github.com/pomerium/pomerium/internal/version.BuildMeta=$(shell date -u +"%Y-%m-%dT%H:%M:%SZ") \
 	-X github.com/pomerium/pomerium/internal/version.ProjectName=pomerium-ingress-controller \
-	-X github.com/pomerium/pomerium/internal/version.ProjectURL=https://www.pomerium.io \
 	-X github.com/pomerium/pomerium/internal/version.officialBuild=$(POMERIUM_OFFICIAL_BUILD) \
-	-X github.com/pomerium/ingress-controller/internal/version.PomeriumVersion=$(shell go list -f '{{.Module.Version}}' github.com/pomerium/pomerium) \
-	-X github.com/pomerium/ingress-controller/internal/version.GitCommit=$(GITCOMMIT) \
-	-X github.com/pomerium/ingress-controller/internal/version.Version=$(VERSION) \
 	-X github.com/pomerium/ingress-controller/internal/version.officialBuild=$(POMERIUM_OFFICIAL_BUILD)
 
 # Setting SHELL to bash allows bash commands to be executed by recipes.
@@ -105,14 +94,14 @@ build: generated pomerium-ui build-go ## Build manager binary.
 # called from github actions to build multi-arch images outside of docker
 .PHONY: build-ci
 build-ci: envoy-ci pomerium-ui
-	@GOOS=linux GOARCH=amd64 CGO_ENABLED=0 go build $(GOTAGS) --ldflags="$(GOLDFLAGS)" -o bin/manager-linux-amd64 main.go
-	@GOOS=linux GOARCH=arm64 CGO_ENABLED=0 go build $(GOTAGS) --ldflags="$(GOLDFLAGS)" -o bin/manager-linux-arm64 main.go
+	@GOOS=linux GOARCH=amd64 CGO_ENABLED=0 go build $(GOTAGS) --ldflags="$(GOLDFLAGS)" -o bin/manager-linux-amd64 .
+	@GOOS=linux GOARCH=arm64 CGO_ENABLED=0 go build $(GOTAGS) --ldflags="$(GOLDFLAGS)" -o bin/manager-linux-arm64 .
 
 ##@ Build
 .PHONY: build-go
 build-go: envoy
 	@echo "==> $@"
-	@CGO_ENABLED=0 go build $(GOTAGS) --ldflags="$(GOLDFLAGS)" -o bin/manager main.go
+	@CGO_ENABLED=0 go build $(GOTAGS) --ldflags="$(GOLDFLAGS)" -o bin/manager .
 
 .PHONY: envoy-ci
 envoy-ci: envoy
@@ -145,7 +134,7 @@ internal/ui/dist/index.js: internal/ui/node_modules
 .PHONY: run
 run: generated
 	@echo "==> $@"
-	@go run $(GOTAGS) --ldflags="$(GOLDFLAGS)" ./main.go all-in-one --pomerium-config global --update-status-from-service=pomerium/pomerium-proxy
+	@go run $(GOTAGS) --ldflags="$(GOLDFLAGS)" . all-in-one --pomerium-config global --update-status-from-service=pomerium/pomerium-proxy
 
 .PHONY: docker-build
 docker-build: build test ## Build docker image with the manager.
@@ -233,7 +222,7 @@ dev-gen-secrets:
 dev-build:
 	@echo "==> $@"
 	@make -e GOOS=linux envoy
-	@GOOS=linux GOARCH=arm64 CGO_ENABLED=0 go build $(GOTAGS) --ldflags="$(GOLDFLAGS)" -o bin/manager-linux-arm64 main.go
+	@GOOS=linux GOARCH=arm64 CGO_ENABLED=0 go build $(GOTAGS) --ldflags="$(GOLDFLAGS)" -o bin/manager-linux-arm64 .
 
 .PHONY: dev-clean
 dev-clean:

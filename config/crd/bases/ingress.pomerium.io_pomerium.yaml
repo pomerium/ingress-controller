@@ -271,10 +271,22 @@ spec:
                       certificates.
                     format: byte
                     type: string
+                  caSecret:
+                    description: CASecret is a reference to a secret containing the
+                      CA. The key should be ca.crt.
+                    format: namespace/name
+                    minLength: 1
+                    type: string
                   crl:
                     description: CRL is a bundle of PEM-encoded certificate revocation
                       lists to be consulted during certificate validation.
                     format: byte
+                    type: string
+                  crlSecret:
+                    description: CRLSecret is a reference to a secret containing the
+                      CRL. The key should be ca.crl.
+                    format: namespace/name
+                    minLength: 1
                     type: string
                   enforcement:
                     description: Enforcement controls Pomerium's behavior when a client
@@ -713,6 +725,32 @@ spec:
                   NormalizePath controls whether request URI paths will be normalized
                   according to RFC 3986. Defaults to true.
                 type: boolean
+              oidcBridge:
+                description: |-
+                  OIDCBridge configures the default OIDC bridge settings for all routes.
+                  A route may override these settings entirely with the oidc_bridge,
+                  oidc_bridge_redirect_uris and oidc_bridge_secret Ingress annotations.
+                properties:
+                  enabled:
+                    description: Enabled controls whether the OIDC bridge feature
+                      is enabled for all routes.
+                    type: boolean
+                  redirectUris:
+                    description: |-
+                      List of allowed redirect_uris. By default allows any subpath of the configured
+                      route's `to` address.
+                    items:
+                      type: string
+                    type: array
+                  secretRef:
+                    description: |-
+                      SecretRef references a `namespace/name` secret with the "client_secret" key, which
+                      is the client secret to use for upstream applications that do not support
+                      public clients / PKCE.
+                    format: namespace/name
+                    minLength: 1
+                    type: string
+                type: object
               otel:
                 description: OTEL sets the <a href="https://www.pomerium.com/docs/reference/tracing">OpenTelemetry
                   Tracing</a>.
@@ -793,6 +831,13 @@ spec:
                 items:
                   type: string
                 type: array
+              rejectPathSemicolons:
+                description: |-
+                  RejectPathSemicolons controls whether requests with a semicolon in the URI
+                  path, either literal or percent-encoded (%3B), will be rejected with a 400
+                  response. Semicolons in the query string are always allowed. Defaults to
+                  true.
+                type: boolean
               runtimeFlags:
                 additionalProperties:
                   type: boolean
@@ -834,6 +879,9 @@ spec:
                     items:
                       type: string
                     type: array
+                  twoPersonApprovalRequestTimeout:
+                    format: duration
+                    type: string
                   userCaKeySecret:
                     type: string
                 type: object
