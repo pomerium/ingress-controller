@@ -75,25 +75,25 @@ config/crd/bases/gateway.pomerium.io_policyfilters.yaml: apis/gateway/v1alpha1/f
 	@$(CONTROLLER_GEN) $(CRD_OPTIONS) rbac:roleName=manager-role crd paths=$(CRD_BASE)/gateway/v1alpha1 output:crd:artifacts:config=config/crd/bases
 
 .PHONY: test
-test: envoy generated pomerium-ui
+test: envoy generated
 	@echo "==> $@, k8s=$(ENVTEST_K8S_VERSION)"
 	@KUBEBUILDER_ASSETS="$(shell $(SETUP_ENVTEST) use $(ENVTEST_K8S_VERSION) --bin-dir $(LOCALBIN) -p path --arch=$(KUBEENV_GOARCH))" go test $(GOTAGS) --ldflags="$(GOLDFLAGS)" ./...
 
 .PHONY: lint
-lint: envoy pomerium-ui
+lint: envoy
 	@echo "==> $@"
 	@go run ./pomerium/tools/get-tools.go && \
 	./bin/golangci-lint run --fix --timeout=10m ./...
 
 ##@ Build
 .PHONY: build
-build: generated pomerium-ui build-go ## Build manager binary.
+build: generated build-go ## Build manager binary.
 	@echo "==> $@"
 
 
 # called from github actions to build multi-arch images outside of docker
 .PHONY: build-ci
-build-ci: envoy-ci pomerium-ui
+build-ci: envoy-ci
 	@GOOS=linux GOARCH=amd64 CGO_ENABLED=0 go build $(GOTAGS) --ldflags="$(GOLDFLAGS)" -o bin/manager-linux-amd64 .
 	@GOOS=linux GOARCH=arm64 CGO_ENABLED=0 go build $(GOTAGS) --ldflags="$(GOLDFLAGS)" -o bin/manager-linux-arm64 .
 
@@ -111,23 +111,6 @@ envoy-ci: envoy
 envoy:
 	@echo "==> $@"
 	mkdir -p ./pomerium/envoy/bin && cd ./pomerium/envoy/bin && env -u GOOS go tool github.com/pomerium/pomerium/pkg/envoy/get-envoy
-
-UI_DIR = $(shell go list -f {{.Dir}} github.com/pomerium/pomerium/ui)
-internal/ui:
-	@echo "==> $@"
-	@cp -rf $(UI_DIR) ./internal
-	@chmod u+w internal/ui internal/ui/dist
-
-internal/ui/node_modules: internal/ui
-	@echo "==> $@"
-	@cd internal/ui && npm ci
-	@touch internal/ui/node_modules
-
-.PHONY: pomerium-ui
-pomerium-ui: internal/ui/dist/index.js
-internal/ui/dist/index.js: internal/ui/node_modules
-	@echo "==> $@"
-	@cd internal/ui && npm run build
 
 # run the controller locally (i.e. with docker-desktop)
 # that assumes that the CRDs and ingress class are already installed
@@ -187,8 +170,6 @@ clean:
 	@rm -rf pomerium/envoy/bin/*
 	@rm -rf $(LOCALBIN)
 	@rm -rf testbin
-	@chmod -Rf u+w internal/ui || true
-	@rm -rf internal/ui
 
 .PHONY: docs
 docs: generated
