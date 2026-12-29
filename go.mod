@@ -376,6 +376,4 @@ require (
 	tailscale.com v1.106.4 // indirect
 )
 
-ignore ./internal/ui
-
 tool github.com/pomerium/pomerium/pkg/envoy/get-envoy
