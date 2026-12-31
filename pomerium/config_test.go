@@ -229,6 +229,7 @@ func TestApplyConfig_RequestNormalizationOptions(t *testing.T) {
 		require.NoError(t, err)
 		assert.Nil(t, dst.GetSettings().NormalizePath)
 		assert.Nil(t, dst.GetSettings().MergeSlashes)
+		assert.Nil(t, dst.GetSettings().RejectPathSemicolons)
 		assert.Nil(t, dst.GetSettings().PathWithEscapedSlashesAction)
 		assert.Nil(t, dst.GetSettings().HeadersWithUnderscoresAction)
 	})
@@ -238,6 +239,7 @@ func TestApplyConfig_RequestNormalizationOptions(t *testing.T) {
 				Spec: v1.PomeriumSpec{
 					NormalizePath:                new(false),
 					MergeSlashes:                 new(false),
+					RejectPathSemicolons:         new(false),
 					PathWithEscapedSlashesAction: new("keep_unchanged"),
 					HeadersWithUnderscoresAction: new("allow"),
 				},
@@ -248,6 +250,7 @@ func TestApplyConfig_RequestNormalizationOptions(t *testing.T) {
 		require.NoError(t, err)
 		assert.Equal(t, new(false), dst.GetSettings().NormalizePath)
 		assert.Equal(t, new(false), dst.GetSettings().MergeSlashes)
+		assert.Equal(t, new(false), dst.GetSettings().RejectPathSemicolons)
 		assert.Equal(t, pb.PathWithEscapedSlashesAction_PATH_WITH_ESCAPED_SLASHES_ACTION_KEEP_UNCHANGED.Enum(), dst.GetSettings().PathWithEscapedSlashesAction)
 		assert.Equal(t, pb.HeadersWithUnderscoresAction_HEADERS_WITH_UNDERSCORES_ACTION_ALLOW.Enum(), dst.GetSettings().HeadersWithUnderscoresAction)
 	})
@@ -257,6 +260,7 @@ func TestApplyConfig_RequestNormalizationOptions(t *testing.T) {
 				Spec: v1.PomeriumSpec{
 					NormalizePath:                new(true),
 					MergeSlashes:                 new(true),
+					RejectPathSemicolons:         new(true),
 					PathWithEscapedSlashesAction: new("unescape_and_redirect"),
 					HeadersWithUnderscoresAction: new("drop_header"),
 				},
@@ -267,6 +271,7 @@ func TestApplyConfig_RequestNormalizationOptions(t *testing.T) {
 		require.NoError(t, err)
 		assert.Equal(t, new(true), dst.GetSettings().NormalizePath)
 		assert.Equal(t, new(true), dst.GetSettings().MergeSlashes)
+		assert.Equal(t, new(true), dst.GetSettings().RejectPathSemicolons)
 		assert.Equal(t, pb.PathWithEscapedSlashesAction_PATH_WITH_ESCAPED_SLASHES_ACTION_UNESCAPE_AND_REDIRECT.Enum(), dst.GetSettings().PathWithEscapedSlashesAction)
 		assert.Equal(t, pb.HeadersWithUnderscoresAction_HEADERS_WITH_UNDERSCORES_ACTION_DROP_HEADER.Enum(), dst.GetSettings().HeadersWithUnderscoresAction)
 	})
