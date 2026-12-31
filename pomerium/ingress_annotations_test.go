@@ -42,6 +42,7 @@ func TestAnnotations(t *testing.T) {
 				Annotations: map[string]string{
 					"a/allow_any_authenticated_user":                  "false",
 					"a/allow_public_unauthenticated_access":           "false",
+					"a/allow_service_workers":                         "true",
 					"a/allow_spdy":                                    "true",
 					"a/allow_upgrades":                                `["x","y","z"]`,
 					"a/allow_websockets":                              "true",
@@ -141,6 +142,7 @@ func TestAnnotations(t *testing.T) {
 	require.Empty(t, cmp.Diff(r, &pb.Route{
 		AllowAnyAuthenticatedUser:        false,
 		AllowPublicUnauthenticatedAccess: false,
+		AllowServiceWorkers:              new(true),
 		AllowSpdy:                        true,
 		AllowUpgrades:                    &pb.Route_StringList{Values: []string{"x", "y", "z"}},
 		AllowWebsockets:                  true,
