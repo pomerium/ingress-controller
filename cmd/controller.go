@@ -92,7 +92,8 @@ func (s *controllerCmd) setupFlags() error {
 		return err
 	}
 
-	s.ingressControllerOpts.setupFlags(flags)
+	// the settings CRD is optional when running the controller standalone
+	s.ingressControllerOpts.setupFlags(flags, "")
 	return viperWalk(flags)
 }
 

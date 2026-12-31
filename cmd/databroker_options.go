@@ -19,7 +19,8 @@ import (
 type dataBrokerOptions struct {
 	ClusterNodeID   string
 	ClusterNodes    dataBrokerClusterNodes
-	RaftBindAddress string   `validate:"omitempty,hostname_port"`
+	RaftBindAddress string `validate:"omitempty,hostname_port"`
+	Replicas        int
 	ServiceURLs     []string `validate:"dive,url"`
 }
 
@@ -38,18 +39,45 @@ func (o *dataBrokerOptions) setupFlags(flags *pflag.FlagSet) {
 	flags.StringVar(&o.ClusterNodeID, "databroker-cluster-node-id", "", "the databroker cluster node id")
 	flags.TextVar(&o.ClusterNodes, "databroker-cluster-nodes", dataBrokerClusterNodes(nil), "the databroker cluster nodes")
 	flags.StringVar(&o.RaftBindAddress, "databroker-raft-bind-address", "", "the databroker raft bind address")
+	flags.IntVar(&o.Replicas, "databroker-replicas", 0, "the number of replicas, populates nodes and leader automatically")
 	flags.StringSliceVar(&o.ServiceURLs, "databroker-service-urls", nil, "the databroker service urls, defaults to localhost")
 }
 
+// apply overrides dst with any explicitly set options, leaving existing values otherwise.
 func (o *dataBrokerOptions) apply(dst *config.Config) {
 	if o.ClusterNodeID != "" {
 		dst.Options.DataBroker.ClusterNodeID = null.StringFrom(o.ClusterNodeID)
+		if dst.Options.DataBroker.ClusterLeaderID.Valid {
+			// a default leader is only set for a single replica, which leads itself
+			dst.Options.DataBroker.ClusterLeaderID = dst.Options.DataBroker.ClusterNodeID
+		}
 	}
-	dst.Options.DataBroker.ClusterNodes = config.DataBrokerClusterNodes(o.ClusterNodes)
+	if len(o.ClusterNodes) > 0 || o.Replicas > 0 {
+		// a default leader does not apply to an explicit set of nodes
+		dst.Options.DataBroker.ClusterLeaderID = null.String{}
+	}
+	if len(o.ClusterNodes) > 0 {
+		dst.Options.DataBroker.ClusterNodes = config.DataBrokerClusterNodes(o.ClusterNodes)
+	}
 	if o.RaftBindAddress != "" {
 		dst.Options.DataBroker.RaftBindAddress = null.StringFrom(o.RaftBindAddress)
 	}
-	dst.Options.DataBroker.ServiceURLs = o.ServiceURLs
+	if o.Replicas > 0 {
+		dst.Options.DataBroker.ClusterNodes = nil
+		for i := range o.Replicas {
+			dst.Options.DataBroker.ClusterNodes = append(dst.Options.DataBroker.ClusterNodes, config.DataBrokerClusterNode{
+				ID:          fmt.Sprintf("pomerium-%d", i),
+				GRPCAddress: fmt.Sprintf("https://pomerium-%d.pomerium-headless:5443", i),
+				RaftAddress: null.StringFrom(fmt.Sprintf("pomerium-%d.pomerium-headless:5999", i)),
+			})
+		}
+	}
+	if o.Replicas == 1 {
+		dst.Options.DataBroker.ClusterLeaderID = dst.Options.DataBroker.ClusterNodeID
+	}
+	if len(o.ServiceURLs) > 0 {
+		dst.Options.DataBroker.ServiceURLs = o.ServiceURLs
+	}
 }
 
 func getDataBrokerConnection(ctx context.Context, cfg *config.Config) (*grpc.ClientConn, error) {
