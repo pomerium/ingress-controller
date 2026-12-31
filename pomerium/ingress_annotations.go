@@ -22,6 +22,7 @@ var (
 	baseAnnotations = boolMap([]string{
 		"allow_any_authenticated_user",
 		"allow_public_unauthenticated_access",
+		"allow_service_workers",
 		"allow_spdy",
 		"allow_upgrades",
 		"allow_websockets",
