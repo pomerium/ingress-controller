@@ -552,6 +552,7 @@ func applySSH(_ context.Context, dst *pb.Config, src *model.Config) error {
 func applyRequestNormalizationOptions(_ context.Context, p *pb.Config, c *model.Config) error {
 	p.Settings.NormalizePath = c.Spec.NormalizePath
 	p.Settings.MergeSlashes = c.Spec.MergeSlashes
+	p.Settings.RejectPathSemicolons = c.Spec.RejectPathSemicolons
 	if c.Spec.PathWithEscapedSlashesAction != nil {
 		switch *c.Spec.PathWithEscapedSlashesAction {
 		case "keep_unchanged":
