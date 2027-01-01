@@ -18,9 +18,9 @@ require (
 	github.com/iancoleman/strcase v0.3.0
 	github.com/martinlindhe/base36 v1.1.1
 	github.com/open-policy-agent/opa v1.22.4
-	github.com/pomerium/pomerium v0.34.1-0.20261229220737-d1148ff2bb47
-	github.com/pomerium/pomerium/pkg/grpc/config v0.34.1-0.20261229220737-d1148ff2bb47
-	github.com/pomerium/pomerium/pkg/grpc/databroker v0.34.1-0.20261229220737-d1148ff2bb47
+	github.com/pomerium/pomerium v0.34.1-0.20270101163425-8e166837e5c0
+	github.com/pomerium/pomerium/pkg/grpc/config v0.34.1-0.20270101163425-8e166837e5c0
+	github.com/pomerium/pomerium/pkg/grpc/databroker v0.34.1-0.20270101163425-8e166837e5c0
 	github.com/pomerium/sdk-go v0.0.11-0.20261222144830-fb7c5713a371
 	github.com/rs/zerolog v1.35.1
 	github.com/sergi/go-diff v1.4.5
@@ -67,7 +67,6 @@ require (
 	connectrpc.com/otelconnect v0.12.0 // indirect
 	contrib.go.opencensus.io/exporter/prometheus v0.4.2 // indirect
 	filippo.io/bigmod v0.1.1-0.20260103110540-f8a47775ebe5 // indirect
-	filippo.io/csrf v0.2.1 // indirect
 	filippo.io/edwards25519 v1.2.0 // indirect
 	filippo.io/keygen v1.0.0 // indirect
 	github.com/Azure/azure-sdk-for-go/sdk/azcore v1.24.0 // indirect
@@ -266,7 +265,7 @@ require (
 	github.com/planetscale/vtprotobuf v0.6.1-0.20240319094008-0393e58bdf10 // indirect
 	github.com/pmezard/go-difflib v1.0.1-0.20181226105442-5d4384ee4fb2 // indirect
 	github.com/pomerium/datasource v0.34.1-0.20261223213526-b198b2d918cc // indirect
-	github.com/pomerium/envoy-custom v1.37.0-rc3.0.20261208184405-ab2d74eef7b3 // indirect
+	github.com/pomerium/envoy-custom v1.37.0-rc3.0.20261231235352-34b5f5666a91 // indirect
 	github.com/pomerium/protoutil v0.0.0-20261218032356-06a6a8900b91 // indirect
 	github.com/pomerium/webauthn v0.0.0-20261217232949-1922d3ff74b6 // indirect
 	github.com/posthog/posthog-go v1.44.1 // indirect
@@ -301,6 +300,7 @@ require (
 	github.com/tailscale/peercred v0.0.0-20250107143737-35a0c7bd7edc // indirect
 	github.com/tailscale/web-client-prebuilt v0.0.0-20260917222731-e0ed2d0d0fea // indirect
 	github.com/tailscale/wireguard-go v0.0.0-20261204003109-5d2f71d36889 // indirect
+	github.com/tidwall/btree/v2 v2.0.0 // indirect
 	github.com/tklauser/go-sysconf v0.4.0 // indirect
 	github.com/tklauser/numcpus v0.12.0 // indirect
 	github.com/tniswong/go.rfcx v0.0.0-20181019234604-07783c52761f // indirect
